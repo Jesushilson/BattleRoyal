@@ -1,3 +1,4 @@
+import random
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -16,6 +17,307 @@ RARITY_PRICES = {
     "Epic": Decimal("15.00"),
     "Legendary": Decimal("20.00"),
 }
+
+REGIONS = ("NA-West", "NA-East", "Europe")
+
+
+def match_score(placement, kills):
+    """Seed formula: top-10 placement points plus 100 per kill."""
+    return max(0, (11 - placement) * 10) + kills * 100
+
+
+def validate_player_count(player_count, team_size, max_players, registered):
+    """Return an error message, or None when the lobby size is legal."""
+    if player_count < team_size * 2 or player_count > registered:
+        if player_count > registered:
+            return "Not enough registered players for that match."
+        return "A match needs at least two full teams."
+    if player_count > max_players:
+        return f"That mode allows at most {max_players} players."
+    if player_count % team_size != 0:
+        return f"That mode needs a multiple of {team_size} players."
+    return None
+
+
+def build_standings(players, team_size, rng):
+    """Rank teams, then credit each elimination to someone who placed better."""
+    ordered = list(players)
+    rng.shuffle(ordered)
+    teams = [ordered[index:index + team_size] for index in range(0, len(ordered), team_size)]
+    rng.shuffle(teams)
+
+    placed = []
+    for placement, team in enumerate(teams, start=1):
+        for player in team:
+            placed.append({
+                "player_id": player["player_id"],
+                "username": player["username"],
+                "placement": placement,
+                "kills": 0,
+            })
+
+    for victim in placed:
+        if victim["placement"] == 1:
+            continue
+        killers = [row for row in placed if row["placement"] < victim["placement"]]
+        rng.choice(killers)["kills"] += 1
+
+    for row in placed:
+        row["score"] = match_score(row["placement"], row["kills"])
+    placed.sort(key=lambda row: (row["placement"], -row["kills"], row["username"]))
+    return placed
+
+
+def _as_int(value):
+    if isinstance(value, Decimal):
+        return int(value)
+    return int(value)
+
+
+def _optional_id(body, key):
+    """None means pick a random row. A bad id is a 400 response."""
+    if key not in body or body[key] is None or body[key] == "" or body[key] == "random":
+        return None, None
+
+    value = body[key]
+    if isinstance(value, str):
+        value = value.strip()
+        if not value.isdigit():
+            return None, (jsonify({"error": f"{key} must be a positive integer."}), 400)
+        value = int(value)
+    elif isinstance(value, bool) or not isinstance(value, int):
+        return None, (jsonify({"error": f"{key} must be a positive integer."}), 400)
+
+    if not 1 <= value <= 4294967295:
+        return None, (jsonify({"error": f"{key} must be a positive integer."}), 400)
+    return value, None
+
+
+def _player_count(body):
+    if "player_count" not in body or body["player_count"] is None or body["player_count"] == "":
+        return None, (jsonify({"error": "Number of players is required."}), 400)
+
+    value = body["player_count"]
+    if isinstance(value, str):
+        value = value.strip()
+        if not value.isdigit():
+            return None, (jsonify({"error": "Number of players must be a positive integer."}), 400)
+        value = int(value)
+    elif isinstance(value, bool) or not isinstance(value, int):
+        return None, (jsonify({"error": "Number of players must be a positive integer."}), 400)
+
+    if value < 1:
+        return None, (jsonify({"error": "Number of players must be a positive integer."}), 400)
+    return value, None
+
+
+def _match_input():
+    body = request.get_json(silent=True)
+    if body is None:
+        body = {}
+    if not isinstance(body, dict):
+        return None, (jsonify({"error": "Match details must be an object."}), 400)
+
+    mode_id, error = _optional_id(body, "mode_id")
+    if error is not None:
+        return None, error
+    map_id, error = _optional_id(body, "map_id")
+    if error is not None:
+        return None, error
+    player_count, error = _player_count(body)
+    if error is not None:
+        return None, error
+    return (mode_id, map_id, player_count), None
+
+
+def _fetch_choice(cursor, table, columns, row_id):
+    if row_id is None:
+        cursor.execute(
+            f"SELECT {columns} FROM {table} ORDER BY RAND() LIMIT 1"
+        )
+    else:
+        id_column = "mode_id" if table == "GameModes" else "map_id"
+        cursor.execute(
+            f"SELECT {columns} FROM {table} WHERE {id_column} = %s",
+            (row_id,),
+        )
+    return cursor.fetchone()
+
+
+def record_match(mode_id, map_id, player_count, rng=None):
+    """Insert one game, its stats, and any newly earned achievements."""
+    rng = rng or random.Random()
+    connection = get_connection()
+    cursor = None
+    try:
+        cursor = connection.cursor(dictionary=True)
+        mode = _fetch_choice(
+            cursor,
+            "GameModes",
+            "mode_id, mode_name, team_size, max_players",
+            mode_id,
+        )
+        if mode is None:
+            return None, "no_modes" if mode_id is None else "mode_not_found"
+
+        game_map = _fetch_choice(cursor, "Maps", "map_id, map_name", map_id)
+        if game_map is None:
+            return None, "no_maps" if map_id is None else "map_not_found"
+
+        cursor.execute("SELECT COUNT(*) AS registered FROM Players")
+        registered = _as_int(cursor.fetchone()["registered"])
+        team_size = _as_int(mode["team_size"])
+        max_players = _as_int(mode["max_players"])
+        problem = validate_player_count(player_count, team_size, max_players, registered)
+        if problem is not None:
+            return None, problem
+
+        cursor.execute(
+            "SELECT player_id, username FROM Players ORDER BY RAND() LIMIT %s",
+            (player_count,),
+        )
+        players = cursor.fetchall()
+        if len(players) < player_count:
+            return None, "Not enough registered players for that match."
+
+        standings = build_standings(players, team_size, rng)
+        played_at = datetime.now().replace(microsecond=0)
+        region = rng.choice(REGIONS)
+        cursor.execute(
+            """
+            INSERT INTO Games (mode_id, map_id, game_date, game_time, region)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (
+                mode["mode_id"],
+                game_map["map_id"],
+                played_at.date(),
+                played_at.time(),
+                region,
+            ),
+        )
+        game_id = cursor.lastrowid
+
+        for row in standings:
+            cursor.execute(
+                """
+                INSERT INTO PlayerStats (player_id, game_id, kills, placement, score)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (row["player_id"], game_id, row["kills"], row["placement"], row["score"]),
+            )
+
+        player_ids = [row["player_id"] for row in standings]
+        placeholders = ", ".join(["%s"] * len(player_ids))
+        cursor.execute(
+            f"""
+            SELECT player_id, COALESCE(SUM(score), 0) AS total_score
+            FROM PlayerStats
+            WHERE player_id IN ({placeholders})
+            GROUP BY player_id
+            """,
+            tuple(player_ids),
+        )
+        career_scores = {
+            row["player_id"]: _as_int(row["total_score"]) for row in cursor.fetchall()
+        }
+
+        cursor.execute(
+            """
+            SELECT achievement_id, name, points_needed
+            FROM Achievements
+            ORDER BY points_needed, achievement_id
+            """
+        )
+        achievements = cursor.fetchall()
+        cursor.execute(
+            f"""
+            SELECT player_id, achievement_id
+            FROM PlayerAchievements
+            WHERE player_id IN ({placeholders})
+            """,
+            tuple(player_ids),
+        )
+        already_earned = {
+            (row["player_id"], row["achievement_id"]) for row in cursor.fetchall()
+        }
+
+        earned = []
+        for row in standings:
+            total_score = career_scores.get(row["player_id"], row["score"])
+            row["total_score"] = total_score
+            for achievement in achievements:
+                key = (row["player_id"], achievement["achievement_id"])
+                points_needed = _as_int(achievement["points_needed"])
+                if key in already_earned or total_score < points_needed:
+                    continue
+                cursor.execute(
+                    """
+                    INSERT INTO PlayerAchievements (player_id, achievement_id)
+                    VALUES (%s, %s)
+                    """,
+                    key,
+                )
+                already_earned.add(key)
+                earned.append({
+                    "player_id": row["player_id"],
+                    "username": row["username"],
+                    "achievement_id": achievement["achievement_id"],
+                    "name": achievement["name"],
+                    "points_needed": points_needed,
+                    "total_score": total_score,
+                })
+
+        cursor.execute("SELECT COUNT(*) AS total_matches FROM Games")
+        total_matches = _as_int(cursor.fetchone()["total_matches"])
+        cursor.execute(
+            "SELECT COUNT(*) AS total_achievements_earned FROM PlayerAchievements"
+        )
+        total_achievements_earned = _as_int(
+            cursor.fetchone()["total_achievements_earned"]
+        )
+        connection.commit()
+        return {
+            "game": {
+                "game_id": game_id,
+                "mode_id": mode["mode_id"],
+                "mode_name": mode["mode_name"],
+                "map_id": game_map["map_id"],
+                "map_name": game_map["map_name"],
+                "game_date": played_at.date().isoformat(),
+                "game_time": played_at.time().isoformat(),
+                "region": region,
+                "player_count": player_count,
+            },
+            "standings": standings,
+            "achievements_earned": earned,
+            "totals": {
+                "total_matches": total_matches,
+                "total_achievements_earned": total_achievements_earned,
+            },
+        }, None
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection.is_connected():
+            connection.close()
+
+
+def _match_error(problem):
+    if problem == "mode_not_found":
+        return jsonify({"error": "Mode not found."}), 404
+    if problem == "map_not_found":
+        return jsonify({"error": "Map not found."}), 404
+    if problem == "no_modes":
+        return jsonify({"error": "No game modes are available."}), 400
+    if problem == "no_maps":
+        return jsonify({"error": "No maps are available."}), 400
+    if isinstance(problem, str):
+        return jsonify({"error": problem}), 400
+    return jsonify({"error": "Could not simulate the match."}), 500
 
 
 def register_player(username, date_of_birth):
@@ -263,7 +565,16 @@ def create_purchase():
 
 @simulation.route("/match", methods=["POST"])
 def simulate_match():
+    payload, error = _match_input()
+    if error is not None:
+        return error
 
-    # TODO: Simulate a match and save results
+    mode_id, map_id, player_count = payload
+    try:
+        match, problem = record_match(mode_id, map_id, player_count)
+    except Exception:
+        return jsonify({"error": "Could not simulate the match."}), 500
 
-    return jsonify({"message": "Not implemented"}), 501
+    if problem is not None:
+        return _match_error(problem)
+    return jsonify(match), 201
