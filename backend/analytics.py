@@ -30,7 +30,7 @@ SELECT
 # Separate grouping prevents the join from multiplying match rows by purchases
 # or earned achievements when a player has several of each.
 PLAYER_STATS_SQL = """
-SELECT p.player_id, p.username,
+SELECT p.player_id, p.username, p.date_of_birth,
        COALESCE(s.matches_played, 0) AS matches_played,
        COALESCE(s.wins, 0) AS wins,
        COALESCE(s.total_kills, 0) AS total_kills,
