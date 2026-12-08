@@ -234,6 +234,23 @@ setupTableSearch("purchases-search", "purchases-table-body");
 
 setupTableSearch("achievements-search", "achievements-table-body");
 
+const totalPlayers = document.getElementById("total-players");
+
+async function loadPlayerCount() {
+  try {
+    const response = await fetch("/api/overview");
+    const data = await response.json();
+    if (!response.ok) {
+      return;
+    }
+    totalPlayers.textContent = data.total_players;
+  } catch (error) {
+    totalPlayers.textContent = "";
+  }
+}
+
+loadPlayerCount();
+
 const registerButton = document.getElementById("confirm-player");
 const playerStatus = document.getElementById("player-status");
 const playerModal = document.getElementById("player-modal");
@@ -284,6 +301,7 @@ registerButton.addEventListener("click", async () => {
     }
 
     playerStatus.textContent = `Registered ${data.username} as player ${data.player_id}.`;
+    await loadPlayerCount();
     window.setTimeout(() => playerModal.close(), 1200);
   } catch (error) {
     playerStatus.textContent = "Could not register the player.";
