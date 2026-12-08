@@ -590,6 +590,179 @@ async function loadDashboard() {
 // Load the dashboard when the website starts
 loadDashboard();
 
+const totalMatches = document.getElementById("total-matches");
+const totalAchievements = document.getElementById("total-achievements");
+
+function applyMatchTotals(totals) {
+  totalMatches.textContent = totals.total_matches;
+  totalAchievements.textContent = totals.total_achievements_earned;
+}
+
+function fillSelect(select, rows, valueKey, labelKey, randomLabel) {
+  const current = select.value;
+  select.replaceChildren();
+
+  const randomOption = document.createElement("option");
+  randomOption.value = "random";
+  randomOption.textContent = randomLabel;
+  select.append(randomOption);
+
+  rows.forEach((row) => {
+    const option = document.createElement("option");
+    option.value = String(row[valueKey]);
+    option.textContent = row[labelKey];
+    select.append(option);
+  });
+
+  const stillThere = Array.from(select.options).some(
+    (option) => option.value === current
+  );
+  select.value = stillThere ? current : "random";
+}
+
+const matchButton = document.getElementById("confirm-match");
+const matchStatus = document.getElementById("match-status");
+const matchModal = document.getElementById("match-modal");
+const matchMode = document.getElementById("match-mode");
+const matchMap = document.getElementById("match-map");
+const matchPlayerCount = document.getElementById("match-player-count");
+const resultsModal = document.getElementById("match-results-modal");
+let simulating = false;
+let matchOptionsRequest = 0;
+
+async function loadMatchOptions() {
+  const requestId = ++matchOptionsRequest;
+  try {
+    const [modesResponse, mapsResponse] = await Promise.all([
+      fetch("/api/modes"),
+      fetch("/api/maps"),
+    ]);
+    const modes = await modesResponse.json();
+    const maps = await mapsResponse.json();
+    if (requestId !== matchOptionsRequest) {
+      return;
+    }
+    if (!modesResponse.ok || !mapsResponse.ok) {
+      matchStatus.hidden = false;
+      matchStatus.textContent = "Could not load game modes and maps.";
+      return;
+    }
+    fillSelect(matchMode, modes, "mode_id", "mode_name", "Random Game Mode");
+    fillSelect(matchMap, maps, "map_id", "map_name", "Random Map");
+  } catch (error) {
+    if (requestId !== matchOptionsRequest) {
+      return;
+    }
+    matchStatus.hidden = false;
+    matchStatus.textContent = "Could not load game modes and maps.";
+  }
+}
+
+function addCell(row, text, className) {
+  const cell = document.createElement("td");
+  if (className) {
+    cell.className = className;
+  }
+  cell.textContent = text;
+  row.append(cell);
+}
+
+function showMatchResults(match) {
+  const game = match.game;
+  document.getElementById("match-results-summary").textContent =
+    `${game.mode_name} on ${game.map_name} in ${game.region} at ${game.game_time}.`;
+  document.getElementById("match-results-totals").textContent =
+    `Total matches are now ${match.totals.total_matches}. This game added one.`;
+
+  const standingsBody = document.getElementById("match-results-standings");
+  standingsBody.replaceChildren();
+  match.standings.forEach((row) => {
+    const tr = document.createElement("tr");
+    addCell(tr, String(row.placement));
+    addCell(tr, row.username, "font-semibold");
+    addCell(tr, String(row.kills));
+    addCell(tr, String(row.score));
+    addCell(tr, String(row.total_score));
+    standingsBody.append(tr);
+  });
+
+  const achievements = document.getElementById("match-results-achievements");
+  achievements.replaceChildren();
+  if (match.achievements_earned.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "No achievements unlocked.";
+    achievements.append(item);
+    return;
+  }
+
+  match.achievements_earned.forEach((row) => {
+    const item = document.createElement("li");
+    item.textContent =
+      `${row.username} unlocked ${row.name} (${row.points_needed} points, career score ${row.total_score}).`;
+    achievements.append(item);
+  });
+}
+
+matchModal.addEventListener("toggle", (event) => {
+  if (event.newState === "open") {
+    loadMatchOptions();
+  }
+});
+
+matchModal.addEventListener("close", () => {
+  matchOptionsRequest += 1;
+  matchStatus.textContent = "";
+  matchStatus.hidden = true;
+  simulating = false;
+  matchButton.disabled = false;
+});
+
+matchButton.addEventListener("click", async () => {
+  if (simulating) {
+    return;
+  }
+
+  const playerCount = Number(matchPlayerCount.value);
+  matchStatus.hidden = false;
+  if (!Number.isInteger(playerCount) || playerCount < 2) {
+    matchStatus.textContent = "Number of players must be at least 2.";
+    return;
+  }
+
+  simulating = true;
+  matchButton.disabled = true;
+  matchStatus.textContent = "Simulating match...";
+
+  try {
+    const response = await fetch("/api/simulate/match", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode_id: matchMode.value,
+        map_id: matchMap.value,
+        player_count: playerCount,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      matchStatus.textContent = data.error || "Could not simulate the match.";
+      simulating = false;
+      matchButton.disabled = false;
+      return;
+    }
+
+    applyMatchTotals(data.totals);
+    showMatchResults(data);
+    await loadDashboard();
+    matchModal.close();
+    resultsModal.showModal();
+  } catch (error) {
+    matchStatus.textContent = "Could not simulate the match.";
+    simulating = false;
+    matchButton.disabled = false;
+  }
+});
+
 const registerButton = document.getElementById("confirm-player");
 const playerStatus = document.getElementById("player-status");
 const playerModal = document.getElementById("player-modal");
