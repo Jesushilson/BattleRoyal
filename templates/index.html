@@ -214,7 +214,7 @@
             </div>
 
             <div class="stat-title">Total Matches</div>
-            <div class="stat-value" id="total-matches">12</div>
+            <div class="stat-value" id="total-matches"></div>
             <div class="stat-desc">Completed matches</div>
           </div>
 
@@ -240,7 +240,7 @@
             </div>
 
             <div class="stat-title">Achievements</div>
-            <div class="stat-value" id="total-achievements">32</div>
+            <div class="stat-value" id="total-achievements"></div>
             <div class="stat-desc">Total unlocked by players</div>
           </div>
         </div>
@@ -815,9 +815,7 @@
               />
             </label>
 
-            <p id="achievements-count" class="text-slate-400 text-sm">
-              3 Achievements
-            </p>
+            <p id="achievements-count" class="text-slate-400 text-sm"></p>
           </div>
 
           <!-- Table -->
@@ -832,28 +830,7 @@
                 </tr>
               </thead>
 
-              <tbody id="achievements-table-body">
-                <tr class="hover:bg-base-300">
-                  <td>#1</td>
-                  <td class="font-semibold">First Blood</td>
-                  <td>Get your first elimination.</td>
-                  <td class="text-primary">12 Players</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#2</td>
-                  <td class="font-semibold">Victory Royale</td>
-                  <td>Win your first match.</td>
-                  <td class="text-primary">8 Players</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#3</td>
-                  <td class="font-semibold">Survivor</td>
-                  <td>Finish in the top 10.</td>
-                  <td class="text-primary">10 Players</td>
-                </tr>
-              </tbody>
+              <tbody id="achievements-table-body"></tbody>
             </table>
           </div>
         </div>
@@ -890,10 +867,7 @@
             <legend class="fieldset-legend">Game Mode</legend>
 
             <select id="match-mode" class="select w-full">
-              <option>Random</option>
-              <option>Solo</option>
-              <option>Duo</option>
-              <option>Squad</option>
+              <option value="random">Random</option>
             </select>
           </fieldset>
 
@@ -902,9 +876,7 @@
             <legend class="fieldset-legend">Map</legend>
 
             <select id="match-map" class="select w-full">
-              <option>Random</option>
-              <option>Map 1</option>
-              <option>Map 2</option>
+              <option value="random">Random</option>
             </select>
           </fieldset>
 
@@ -922,6 +894,8 @@
           </fieldset>
         </div>
 
+        <p id="match-status" class="text-sm mt-2 text-slate-300" hidden></p>
+
         <!-- Modal Buttons -->
         <div class="modal-action">
           <form method="dialog">
@@ -935,6 +909,54 @@
       </div>
 
       <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
+
+    <!-- Match Results -->
+    <dialog id="match-results-modal" class="modal">
+      <div class="modal-box w-11/12 max-w-4xl">
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <h2 class="font-bold text-xl">Match Results</h2>
+        <p id="match-results-summary" class="text-slate-400 text-sm mt-2"></p>
+        <p id="match-results-totals" class="mt-3"></p>
+
+        <div class="divider"></div>
+
+        <h3 class="font-semibold">Player stats</h3>
+        <div class="overflow-x-auto mt-2">
+          <table class="table table-zebra">
+            <thead>
+              <tr>
+                <th>Place</th>
+                <th>Player</th>
+                <th>Kills</th>
+                <th>Score</th>
+                <th>Career score</th>
+              </tr>
+            </thead>
+            <tbody id="match-results-standings"></tbody>
+          </table>
+        </div>
+
+        <h3 class="font-semibold mt-4">Achievements</h3>
+        <ul id="match-results-achievements" class="mt-2 space-y-1 text-sm"></ul>
+
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-primary">Close</button>
+          </form>
+        </div>
+      </div>
+
       <form method="dialog" class="modal-backdrop">
         <button>Close</button>
       </form>
