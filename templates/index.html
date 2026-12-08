@@ -812,6 +812,8 @@
               type="text"
               class="input w-full"
               placeholder="Enter username"
+              maxlength="50"
+              required
             />
           </fieldset>
 
@@ -823,9 +825,12 @@
               id="player-date-of-birth"
               type="date"
               class="input w-full"
+              required
             />
           </fieldset>
         </div>
+
+        <p id="player-status" class="text-sm mt-2 text-slate-300" hidden></p>
 
         <!-- Modal Buttons -->
         <div class="modal-action">

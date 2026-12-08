@@ -762,3 +762,63 @@ matchButton.addEventListener("click", async () => {
     matchButton.disabled = false;
   }
 });
+
+const registerButton = document.getElementById("confirm-player");
+const playerStatus = document.getElementById("player-status");
+const playerModal = document.getElementById("player-modal");
+let registering = false;
+
+playerModal.addEventListener("close", () => {
+  document.getElementById("player-username").value = "";
+  document.getElementById("player-date-of-birth").value = "";
+  playerStatus.textContent = "";
+  playerStatus.hidden = true;
+  registering = false;
+  registerButton.disabled = false;
+});
+
+registerButton.addEventListener("click", async () => {
+  if (registering) {
+    return;
+  }
+
+  const username = document.getElementById("player-username").value.trim();
+  const dateOfBirth = document.getElementById("player-date-of-birth").value;
+  playerStatus.hidden = false;
+
+  if (!username || !dateOfBirth) {
+    playerStatus.textContent = "Username and date of birth are required.";
+    return;
+  }
+
+  registering = true;
+  registerButton.disabled = true;
+  playerStatus.textContent = "Registering...";
+
+  try {
+    const response = await fetch("/api/simulate/player", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username,
+        date_of_birth: dateOfBirth,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      playerStatus.textContent =
+        data.error || "Could not register the player.";
+      registering = false;
+      registerButton.disabled = false;
+      return;
+    }
+
+    playerStatus.textContent = `Registered ${data.username} as player ${data.player_id}.`;
+    await Promise.allSettled([loadOverview(), loadPlayers(), loadDropdowns()]);
+    window.setTimeout(() => playerModal.close(), 1200);
+  } catch (error) {
+    playerStatus.textContent = "Could not register the player.";
+    registering = false;
+    registerButton.disabled = false;
+  }
+});
