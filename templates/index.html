@@ -931,7 +931,7 @@
         </div>
 
         <p class="text-slate-400 text-sm mt-2">
-          Assign an achievement to a player.
+          Choose a player, then select an achievement they have not earned yet.
         </p>
 
         <div class="divider"></div>
@@ -943,7 +943,7 @@
             <legend class="fieldset-legend">Player</legend>
 
             <select id="achievement-player" class="select w-full">
-              <option value="random">Random Player</option>
+              <option value="">Select a player</option>
             </select>
           </fieldset>
 
@@ -951,6 +951,7 @@
             <table class="table table-zebra">
               <thead>
                 <tr>
+                  <th></th>
                   <th>Achievement ID</th>
                   <th>Name</th>
                   <th>Description</th>
@@ -971,8 +972,8 @@
             <button class="btn btn-ghost">Cancel</button>
           </form>
 
-          <button id="confirm-achievement" class="btn btn-primary">
-            Unlock Achievement
+          <button id="confirm-achievement" class="btn btn-primary" disabled>
+            Grant achievement
           </button>
         </div>
       </div>

@@ -928,16 +928,58 @@ const achievementColumns = [
 ];
 let unlocking = false;
 let achievementOptionsRequest = 0;
+let grantableRequest = 0;
 let selectedAchievementId = null;
 
-function renderAchievementPicker(achievements) {
+function showAchievementStatus(message) {
+  achievementStatus.hidden = false;
+  achievementStatus.textContent = message;
+}
+
+function selectGrantableAchievement(row, radio, achievementId) {
+  selectedAchievementId = achievementId;
+  achievementButton.disabled = false;
+  radio.checked = true;
+  achievementPicker.querySelectorAll("tr").forEach((other) => {
+    other.classList.remove("bg-primary/15");
+    other.removeAttribute("aria-selected");
+  });
+  row.classList.add("bg-primary/15");
+  row.setAttribute("aria-selected", "true");
+}
+
+function renderAchievementPicker(achievements, emptyMessage) {
   achievementPicker.replaceChildren();
   selectedAchievementId = null;
+  achievementButton.disabled = true;
+
+  if (achievements.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = achievementColumns.length + 1;
+    cell.className = "text-slate-400";
+    cell.textContent = emptyMessage;
+    row.append(cell);
+    achievementPicker.append(row);
+    return;
+  }
 
   achievements.forEach((achievement) => {
     const row = document.createElement("tr");
     row.className = "cursor-pointer hover:bg-base-200";
-    row.dataset.achievementId = String(achievement.achievement_id);
+    const achievementId = Number(achievement.achievement_id);
+
+    const selectCell = document.createElement("td");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "grant-achievement";
+    radio.className = "radio radio-primary";
+    radio.setAttribute("aria-label", `Select ${achievement.name}`);
+    radio.addEventListener("change", () => {
+      selectGrantableAchievement(row, radio, achievementId);
+    });
+    selectCell.append(radio);
+    row.append(selectCell);
 
     achievementColumns.forEach((column) => {
       const cell = document.createElement("td");
@@ -946,52 +988,103 @@ function renderAchievementPicker(achievements) {
     });
 
     row.addEventListener("click", () => {
-      selectedAchievementId = achievement.achievement_id;
-      achievementPicker.querySelectorAll("tr").forEach((other) => {
-        other.classList.remove("bg-primary/15");
-        other.removeAttribute("aria-selected");
-      });
-      row.classList.add("bg-primary/15");
-      row.setAttribute("aria-selected", "true");
+      selectGrantableAchievement(row, radio, achievementId);
     });
 
     achievementPicker.append(row);
   });
 }
 
+function fillAchievementPlayers(players) {
+  const current = achievementPlayer.value;
+  achievementPlayer.replaceChildren();
+
+  const prompt = document.createElement("option");
+  prompt.value = "";
+  prompt.textContent = "Select a player";
+  achievementPlayer.append(prompt);
+
+  players.forEach((player) => {
+    const option = document.createElement("option");
+    option.value = String(player.player_id);
+    option.textContent = player.username;
+    achievementPlayer.append(option);
+  });
+
+  const stillThere = Array.from(achievementPlayer.options).some(
+    (option) => option.value === current && current !== "",
+  );
+  achievementPlayer.value = stillThere ? current : "";
+}
+
+async function loadGrantableAchievements() {
+  const requestId = ++grantableRequest;
+  const playerId = achievementPlayer.value;
+  if (!playerId) {
+    renderAchievementPicker([], "Select a player to see achievements you can grant.");
+    return;
+  }
+
+  try {
+    const [catalogResponse, earnedResponse] = await Promise.all([
+      fetch("/api/achievements"),
+      fetch(`/api/player-achievements?player_id=${playerId}&limit=100`),
+    ]);
+    const catalog = await catalogResponse.json();
+    const earned = await earnedResponse.json();
+    if (requestId !== grantableRequest) {
+      return;
+    }
+    if (!catalogResponse.ok || !earnedResponse.ok) {
+      showAchievementStatus("Could not load achievements for that player.");
+      renderAchievementPicker([], "Could not load achievements for that player.");
+      return;
+    }
+
+    const earnedIds = new Set(earned.map((row) => Number(row.achievement_id)));
+    const grantable = catalog.filter(
+      (row) => !earnedIds.has(Number(row.achievement_id)),
+    );
+    renderAchievementPicker(
+      grantable,
+      "This player already has every achievement.",
+    );
+  } catch (error) {
+    if (requestId !== grantableRequest) {
+      return;
+    }
+    showAchievementStatus("Could not load achievements for that player.");
+    renderAchievementPicker([], "Could not load achievements for that player.");
+  }
+}
+
 async function loadAchievementOptions() {
   const requestId = ++achievementOptionsRequest;
   try {
-    const [playersResponse, achievementsResponse] = await Promise.all([
-      fetch("/api/players?limit=100"),
-      fetch("/api/achievements"),
-    ]);
+    const playersResponse = await fetch("/api/players?limit=100");
     const players = await playersResponse.json();
-    const achievements = await achievementsResponse.json();
     if (requestId !== achievementOptionsRequest) {
       return;
     }
-    if (!playersResponse.ok || !achievementsResponse.ok) {
-      achievementStatus.hidden = false;
-      achievementStatus.textContent = "Could not load players and achievements.";
+    if (!playersResponse.ok) {
+      showAchievementStatus("Could not load players.");
       return;
     }
-    fillSelect(
-      achievementPlayer,
-      players,
-      "player_id",
-      "username",
-      "Random Player",
-    );
-    renderAchievementPicker(achievements);
+    fillAchievementPlayers(players);
+    await loadGrantableAchievements();
   } catch (error) {
     if (requestId !== achievementOptionsRequest) {
       return;
     }
-    achievementStatus.hidden = false;
-    achievementStatus.textContent = "Could not load players and achievements.";
+    showAchievementStatus("Could not load players.");
   }
 }
+
+achievementPlayer.addEventListener("change", () => {
+  achievementStatus.textContent = "";
+  achievementStatus.hidden = true;
+  loadGrantableAchievements();
+});
 
 achievementModal.addEventListener("toggle", (event) => {
   if (event.newState === "open") {
@@ -1001,12 +1094,14 @@ achievementModal.addEventListener("toggle", (event) => {
 
 achievementModal.addEventListener("close", () => {
   achievementOptionsRequest += 1;
-  achievementPlayer.value = "random";
+  grantableRequest += 1;
+  achievementPlayer.value = "";
   selectedAchievementId = null;
   achievementStatus.textContent = "";
   achievementStatus.hidden = true;
   unlocking = false;
-  achievementButton.disabled = false;
+  achievementButton.disabled = true;
+  renderAchievementPicker([], "Select a player to see achievements you can grant.");
 });
 
 achievementButton.addEventListener("click", async () => {
@@ -1014,15 +1109,18 @@ achievementButton.addEventListener("click", async () => {
     return;
   }
 
-  achievementStatus.hidden = false;
+  if (!achievementPlayer.value) {
+    showAchievementStatus("Select a player.");
+    return;
+  }
   if (selectedAchievementId == null) {
-    achievementStatus.textContent = "Select an achievement.";
+    showAchievementStatus("Select an achievement.");
     return;
   }
 
   unlocking = true;
   achievementButton.disabled = true;
-  achievementStatus.textContent = "Unlocking achievement...";
+  showAchievementStatus("Granting achievement...");
 
   try {
     const response = await fetch("/api/simulate/achievement", {
@@ -1035,23 +1133,24 @@ achievementButton.addEventListener("click", async () => {
     });
     const data = await response.json();
     if (!response.ok) {
-      achievementStatus.textContent =
-        data.error || "Could not unlock the achievement.";
+      showAchievementStatus(data.error || "Could not grant the achievement.");
       unlocking = false;
-      achievementButton.disabled = false;
+      achievementButton.disabled = selectedAchievementId == null;
+      await loadGrantableAchievements();
       return;
     }
 
-    achievementStatus.textContent = `${data.username} unlocked ${data.name}.`;
+    showAchievementStatus(`${data.username} unlocked ${data.name}.`);
+    unlocking = false;
     await Promise.allSettled([
       loadOverview(),
       loadAchievements(),
       loadPlayers(),
+      loadGrantableAchievements(),
     ]);
-    window.setTimeout(() => achievementModal.close(), 1200);
   } catch (error) {
-    achievementStatus.textContent = "Could not unlock the achievement.";
+    showAchievementStatus("Could not grant the achievement.");
     unlocking = false;
-    achievementButton.disabled = false;
+    achievementButton.disabled = selectedAchievementId == null;
   }
 });
