@@ -2,13 +2,55 @@
 
 ## Project Overview
 
-A web-based dashboard for our CSC 436 final database project. The application displays information from our Battle Royale MySQL database and allows users to simulate matches, skin purchases, player registrations, and achievements. The goal is to demonstrate database operations and relationships through an interactive application.
+BattleRoyal Dashboard is a web based database management and analytics application developed for our CSC 436 Database Systems final project.
+
+The application provides an interactive dashboard for viewing and managing information from a fictional Battle Royale game. Users can explore player statistics, leaderboards, match history, skin purchases, game modes, maps, and achievements. Users can also simulate in-game events that directly modify the MySQL database.
+
+The goal of this project is to demonstrate relational database design, SQL queries, database relationships, data manipulation, and integration between a database and a full-stack web application.
+
+## Features
+
+### Dashboard and Analytics
+
+- Overview of player counts, matches, revenue, and achievements.
+- Player leaderboard based on performance.
+- Interactive charts displaying popular skins and game modes.
+- Searchable tables displaying database records.
+- Player statistics and match history.
+- Skin purchase history and revenue tracking.
+- Achievement statistics.
+
+### Simulation
+
+- Simulate Battle Royale matches.
+- Register new players.
+- Simulate skin purchases.
+- Simulate player achievements.
+- Refresh dashboard data to reflect database changes.
+
+### Database
+
+- Relational database containing 11 tables.
+- Primary, foreign, and composite keys.
+- Database constraints and referential integrity.
+- SQL views and indexes.
+- Aggregate functions, joins, and subqueries.
+- Transaction-based database operations.
+- Initial sample data and database verification queries.
 
 ## Tech Stack
 
-- Frontend: HTML, CSS, JavaScript
-- Backend: Python, Flask
-- Database: MySQL
+| Component                 | Technologies               |
+| ------------------------- | -------------------------- |
+| Frontend                  | HTML, CSS, JavaScript      |
+| UI Framework              | Tailwind CSS, DaisyUI      |
+| Data Visualization        | Chart.js                   |
+| Icons                     | Lucide                     |
+| Backend                   | Python, Flask              |
+| Database                  | MySQL                      |
+| Database Connector        | MySQL Connector for Python |
+| Environment Configuration | Python-dotenv              |
+| Version Control           | Git, GitHub                |
 
 ## Getting Started
 
@@ -45,21 +87,51 @@ pip install -r requirements.txt
 
 ### 4. Set up the database
 
-- Make sure MySQL is installed and running.
-- Run `sql/schema.sql` in MySQL Workbench.
-- Run `sql/seed.sql` to populate the database.
-- Copy `.env.example` into a new file called `.env`.
-- Update the database credentials in `.env` to match your local MySQL setup.
+Make sure MySQL is installed and running.
 
-Do not commit your `.env` file.
+Execute the following SQL files in order using MySQL Workbench or another MySQL client:
 
-### 5. Run the application
+1. `sql/schema.sql` — Creates the database and tables.
+2. `sql/seed.sql` — Populates the database with initial sample data.
+3. `sql/indexes.sql` — Creates additional database indexes.
+4. `sql/views.sql` — Creates reusable SQL views.
+5. `sql/verify.sql` — Verifies the initial database setup.
+
+Alternatively, execute `sql/BattleRoyal_Final_SQL.sql` on a fresh database to initialize the database using the consolidated SQL script.
+
+Do not execute both initialization methods on the same database.
+
+### 5. Configure environment variables
+
+Copy `.env.example` into a new file called `.env`.
+
+Update the environment variables to match your local MySQL configuration:
+
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=BattleRoyal
+```
+
+Do not commit your `.env` file or database credentials.
+
+### 6. Run the application
 
 ```bash
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser.
+Open the following address in your browser:
+
+http://127.0.0.1:5000
+
+If port 5000 is already in use, run the application on an alternative port:
+
+```bash
+python -m flask --app app run --port 5001
+```
 
 ## Project Structure
 
@@ -77,7 +149,11 @@ BattleRoyal/
 │   └── dashboard.js
 ├── sql/
 │   ├── schema.sql
-│   └── seed.sql
+│   ├── seed.sql
+│   ├── indexes.sql
+│   ├── views.sql
+│   ├── verify.sql
+│   └── BattleRoyal_Final_SQL.sql
 ├── app.py
 ├── requirements.txt
 ├── .env.example
@@ -85,70 +161,76 @@ BattleRoyal/
 └── README.md
 ```
 
-## Team Responsibilities
+## Database Schema
 
-### Frontend
+The database consists of 11 relational tables.
 
-- Dashboard design and layout
-- Tables, charts, and statistics
-- Simulation buttons and user interaction
-- Connecting the frontend to API endpoints
+| Table              | Description                                      |
+| ------------------ | ------------------------------------------------ |
+| Players            | Stores registered player information.            |
+| Games              | Stores match information.                        |
+| PlayerStats        | Stores individual player performance in matches. |
+| GameModes          | Stores available game modes.                     |
+| Maps               | Stores available game maps.                      |
+| Skins              | Stores cosmetic skin information.                |
+| Purchases          | Records player skin purchases.                   |
+| Achievements       | Stores available achievements.                   |
+| PlayerAchievements | Records achievements earned by players.          |
+| Items              | Stores weapon and consumable information.        |
+| Variants           | Stores cosmetic skin variations.                 |
 
-### Backend / Simulation
+## Team Contributions
 
-- Database connection
-- Match simulation
-- Player registration
-- Skin purchase simulation
-- Achievement simulation
-- API endpoints for modifying data
+### Frontend Development
 
-### Database / Analytics
+- Designed and implemented the dashboard interface.
+- Created interactive charts, statistics cards, and searchable tables.
+- Developed simulation modals and user interactions.
+- Integrated frontend components with backend API endpoints.
+- Implemented dynamic dashboard updates using database information.
 
-- SQL queries
-- Leaderboards and player statistics
-- Match and purchase history
-- API endpoints for retrieving data
-- Database integrity and constraints
+### Backend and Simulation
 
-## Git Workflow
+- Implemented database connectivity.
+- Developed match simulation logic.
+- Implemented player registration, skin purchases, and achievement simulations.
+- Created API endpoints for modifying database records.
+- Handled database operations and simulation logic.
 
-Everyone should work on their own branch rather than directly on `main`.
+### Database and Analytics
 
-Create your branch:
+- Developed the relational database schema and sample data.
+- Implemented SQL queries for retrieving and analyzing database information.
+- Developed leaderboard calculations and player statistics.
+- Created analytics API endpoints.
+- Implemented database constraints, indexes, views, and verification queries.
 
-```bash
-git checkout -b your-branch-name
-git push -u origin your-branch-name
-```
+## Database Concepts Demonstrated
 
-Branch names:
+This project demonstrates several concepts covered throughout CSC 436:
 
-- `frontend`
-- `simulation`
-- `analytics`
-
-Save and push your changes:
-
-```bash
-git add .
-git commit -m "Description of changes"
-git push
-```
-
-Get the latest changes from main:
-
-```bash
-git fetch origin
-git merge origin/main
-```
-
-When your feature is ready, create a pull request on GitHub to merge it into `main`.
+- Relational database design
+- Entity relationships
+- Data Definition Language (DDL)
+- Data Manipulation Language (DML)
+- Data Control Language (DCL) examples
+- Primary and foreign keys
+- Composite keys
+- Referential integrity
+- SQL joins
+- Aggregate functions
+- Grouping and sorting
+- Subqueries
+- Views
+- Indexes
+- Transactions
+- Database and application integration
 
 ## Important Notes
 
-- Everyone should use their own local MySQL database.
-- Do not push passwords or credentials.
-- Communicate before modifying shared files or changing the database schema.
-- Agree on API endpoints and JSON response formats before implementation.
-- Test your changes before merging into main.
+- MySQL must be running before starting the application.
+- Database credentials are configured locally through the `.env` file.
+- The sample data is fictional and intended for demonstration purposes.
+- Simulation operations modify actual database records.
+- Seed data should only be inserted into a fresh database.
+- The application is intended for local execution and educational purposes.
