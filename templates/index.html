@@ -1,13 +1,1152 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Battle Royale Dashboard</title>
+
     <link rel="stylesheet" href="/static/style.css" />
+
+    <!-- DaisyUI -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/daisyui@5"
+      rel="stylesheet"
+      type="text/css"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Additional DaisyUI themes -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chart.js Data Labels -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   </head>
-  <body>
-    <h1>Battle Royale Dashboard</h1>
+
+  <body class="flex h-screen overflow-hidden bg-base-300 p-8 gap-6">
+    <!-- Sidebar -->
+    <aside
+      class="w-64 h-full shrink-0 bg-base-100 rounded-lg p-4 overflow-y-auto flex flex-col"
+    >
+      <!-- Title -->
+      <div class="flex flex-row space-x-4 items-center">
+        <i class="w-5 h-5 text-primary" data-lucide="crosshair"></i>
+        <h1 class="text-xl font-bold">Battle Royale</h1>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Dashboard Navigation -->
+      <ul class="menu w-full gap-1">
+        <li class="menu-title">General</li>
+
+        <!-- Overview Button -->
+        <li>
+          <button class="nav-button menu-active" data-page="overview">
+            <i data-lucide="layout-dashboard"></i>
+            Overview
+          </button>
+        </li>
+
+        <!-- Player button -->
+        <li>
+          <button class="nav-button" data-page="players">
+            <i data-lucide="users"></i>
+            Players
+          </button>
+        </li>
+
+        <!-- Matches button -->
+        <li>
+          <button class="nav-button" data-page="matches">
+            <i data-lucide="gamepad-2"></i>
+            Matches
+          </button>
+        </li>
+
+        <!-- maps button -->
+        <li>
+          <button class="nav-button" data-page="maps">
+            <i data-lucide="map" class="group-[.menu-active]:text-primary"></i>
+            Maps
+          </button>
+        </li>
+
+        <!-- Gamemodes button -->
+        <li>
+          <button class="nav-button" data-page="game-modes">
+            <i data-lucide="swords"></i>
+            Game Modes
+          </button>
+        </li>
+
+        <li class="menu-title mt-4">Management</li>
+
+        <!-- Skin button -->
+        <li>
+          <button class="nav-button" data-page="skins">
+            <i data-lucide="shirt"></i>
+            Skins
+          </button>
+        </li>
+
+        <!-- Purchases button -->
+        <li>
+          <button class="nav-button" data-page="purchases">
+            <i data-lucide="shopping-cart"></i>
+            Purchases
+          </button>
+        </li>
+
+        <!-- achievement button -->
+        <li>
+          <button class="nav-button" data-page="achievements">
+            <i data-lucide="trophy"></i>
+            Achievements
+          </button>
+        </li>
+      </ul>
+
+      <!-- Simulation Menu -->
+      <div class="pt-4">
+        <div class="dropdown dropdown-bottom w-full">
+          <!-- Dropdown Button -->
+          <button tabindex="0" class="btn btn-primary w-full">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+            Simulate Activity
+            <i data-lucide="chevron-down" class="w-4 h-4 ml-auto"></i>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <ul
+            tabindex="0"
+            class="dropdown-content menu bg-base-200 rounded-lg z-50 w-full p-2 shadow-lg mt-2 border border-base-content/10"
+          >
+            <li class="menu-title">Choose an action</li>
+
+            <li>
+              <button
+                onclick="document.getElementById('match-modal').showModal()"
+              >
+                <i data-lucide="mouse-right" class="w-5 h-5"></i>
+                Simulate Match
+              </button>
+            </li>
+
+            <li>
+              <button
+                onclick="document.getElementById('player-modal').showModal()"
+              >
+                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                Register Player
+              </button>
+            </li>
+
+            <li>
+              <button
+                onclick="document.getElementById('purchase-modal').showModal()"
+              >
+                <i data-lucide="circle-dollar-sign" class="w-5 h-5"></i>
+                Simulate Purchase
+              </button>
+            </li>
+
+            <li>
+              <button
+                onclick="
+                  document.getElementById('achievement-modal').showModal()
+                "
+              >
+                <i data-lucide="award" class="w-5 h-5"></i>
+                Unlock Achievement
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 min-w-0 min-h-0 h-full overflow-y-auto p-4">
+      <!-- Overview Content -->
+      <section id="overview" class="page">
+        <div class="flex flex-row space-x-2 items-center">
+          <i data-lucide="layout-dashboard" class="text-primary"></i>
+          <h1 class="text-4xl font-bold text-base-content">Overview</h1>
+        </div>
+
+        <p class="mx-auto mt-2 text-slate-400">
+          General Overview of the Battle Royale Database
+        </p>
+
+        <div class="divider"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
+          <div
+            class="stat bg-base-100 rounded-lg border border-base-content/10"
+          >
+            <div class="stat-figure text-primary">
+              <i data-lucide="users" class="w-8 h-8"></i>
+            </div>
+
+            <div class="stat-title">Total Players</div>
+            <div class="stat-value" id="total-players">15</div>
+            <div class="stat-desc">Registered players</div>
+          </div>
+
+          <!-- Total Matches -->
+          <div
+            class="stat bg-base-100 rounded-lg border border-base-content/10"
+          >
+            <div class="stat-figure text-secondary">
+              <i data-lucide="gamepad-2" class="w-8 h-8"></i>
+            </div>
+
+            <div class="stat-title">Total Matches</div>
+            <div class="stat-value" id="total-matches">12</div>
+            <div class="stat-desc">Completed matches</div>
+          </div>
+
+          <!-- Total Revenue -->
+          <div
+            class="stat bg-base-100 rounded-lg border border-base-content/10"
+          >
+            <div class="stat-figure text-success">
+              <i data-lucide="dollar-sign" class="w-8 h-8"></i>
+            </div>
+
+            <div class="stat-title">Total Revenue</div>
+            <div class="stat-value" id="total-revenue">$248.50</div>
+            <div class="stat-desc">From skin purchases</div>
+          </div>
+
+          <!-- Total Achievements -->
+          <div
+            class="stat bg-base-100 rounded-lg border border-base-content/10"
+          >
+            <div class="stat-figure text-warning">
+              <i data-lucide="trophy" class="w-8 h-8"></i>
+            </div>
+
+            <div class="stat-title">Achievements</div>
+            <div class="stat-value" id="total-achievements">32</div>
+            <div class="stat-desc">Total unlocked by players</div>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div
+          class="bg-base-100 rounded-lg border border-base-content/10 p-6 mt-6"
+        >
+          <!-- Leaderboard Header -->
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-3">
+              <h2 class="text-xl font-bold">Best Players</h2>
+            </div>
+
+            <button class="btn btn-ghost btn-sm text-primary">
+              View all players
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <p class="text-slate-400 text-sm mb-4">
+            Top performing players across all matches
+          </p>
+
+          <!-- Leaderboard Table -->
+          <div class="overflow-x-auto">
+            <table class="table">
+              <!-- Table Headers -->
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Player</th>
+                  <th>Matches</th>
+                  <th>Wins</th>
+                  <th>Kills</th>
+                  <th>K/D</th>
+                  <th>Win Rate</th>
+                </tr>
+              </thead>
+
+              <!-- Table Data -->
+              <tbody id="leaderboard-body">
+                <tr class="hover:bg-base-200">
+                  <td class="text-warning font-bold">#1</td>
+                  <td class="font-semibold">Hilson Jesus</td>
+                  <td>12</td>
+                  <td>8</td>
+                  <td>64</td>
+                  <td class="text-success">3.20</td>
+                  <td>66.7%</td>
+                </tr>
+
+                <tr class="hover:bg-base-200">
+                  <td class="text-slate-300 font-bold">#2</td>
+                  <td class="font-semibold">Jay</td>
+                  <td>12</td>
+                  <td>6</td>
+                  <td>52</td>
+                  <td class="text-success">2.60</td>
+                  <td>50.0%</td>
+                </tr>
+
+                <tr class="hover:bg-base-200">
+                  <td class="text-orange-400 font-bold">#3</td>
+                  <td class="font-semibold">Rodrigo</td>
+                  <td>10</td>
+                  <td>4</td>
+                  <td>41</td>
+                  <td class="text-success">2.05</td>
+                  <td>40.0%</td>
+                </tr>
+
+                <tr class="hover:bg-base-200">
+                  <td class="text-slate-400 font-bold">#4</td>
+                  <td class="font-semibold">Reaper</td>
+                  <td>9</td>
+                  <td>3</td>
+                  <td>35</td>
+                  <td class="text-success">1.75</td>
+                  <td>33.3%</td>
+                </tr>
+
+                <tr class="hover:bg-base-200">
+                  <td class="text-slate-400 font-bold">#5</td>
+                  <td class="font-semibold">Phoenix</td>
+                  <td>8</td>
+                  <td>2</td>
+                  <td>28</td>
+                  <td class="text-success">1.40</td>
+                  <td>25.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+          <!-- Most Popular Skins -->
+          <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+            <!-- Chart Header -->
+            <div class="flex items-center gap-3 mb-2">
+              <i data-lucide="shirt" class="text-primary w-6 h-6"></i>
+              <h2 class="text-xl font-bold">Most Popular Skins</h2>
+            </div>
+
+            <p class="text-slate-400 text-sm mb-6">
+              Distribution of skin purchases
+            </p>
+
+            <!-- Chart Container -->
+            <div class="relative h-80 w-full">
+              <canvas id="popular-skins-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Popular Game Modes -->
+          <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+            <!-- Chart Header -->
+            <div class="flex items-center gap-3 mb-2">
+              <i data-lucide="gamepad-2" class="text-primary w-6 h-6"></i>
+              <h2 class="text-xl font-bold">Popular Game Modes</h2>
+            </div>
+
+            <p class="text-slate-400 text-sm mb-6">
+              Number of matches played per game mode
+            </p>
+
+            <!-- Chart Container -->
+            <div class="relative h-80 w-full">
+              <canvas id="game-modes-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Player Content -->
+      <section id="players" class="page hidden">
+        <div class="flex flex-row space-x-2 items-center">
+          <i data-lucide="users" class="text-primary"></i>
+          <h1 class="text-4xl font-bold text-base-content">Players</h1>
+        </div>
+
+        <p class="mx-auto mt-2 text-slate-400">Player Focused Dashboard</p>
+
+        <div class="divider"></div>
+
+        <!-- Players Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <!-- Search Bar -->
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+
+              <input
+                id="players-search"
+                type="text"
+                placeholder="Search players..."
+              />
+            </label>
+
+            <!-- Record Count -->
+            <p id="players-count" class="text-slate-400 text-sm">3 Players</p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Player ID</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Date Joined</th>
+                </tr>
+              </thead>
+
+              <tbody id="players-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Shadow</td>
+                  <td>shadow@example.com</td>
+                  <td>2026-10-29</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Ghost</td>
+                  <td>ghost@example.com</td>
+                  <td>2026-10-29</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Viper</td>
+                  <td>viper@example.com</td>
+                  <td>2026-10-30</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Matches content -->
+      <section id="matches" class="page hidden">
+        <div class="flex flex-row space-x-2 items-center">
+          <i data-lucide="gamepad-2" class="text-primary"></i>
+          <h1 class="text-4xl font-bold text-base-content">Matches</h1>
+        </div>
+
+        <p class="mx-auto mt-2 text-slate-400">Matches Focused Dashboard</p>
+
+        <div class="divider"></div>
+
+        <!-- Matches Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="matches-search"
+                type="text"
+                placeholder="Search matches..."
+              />
+            </label>
+
+            <p id="matches-count" class="text-slate-400 text-sm">3 Matches</p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Game ID</th>
+                  <th>Game Mode</th>
+                  <th>Map</th>
+                  <th>Date Played</th>
+                  <th>Duration</th>
+                </tr>
+              </thead>
+
+              <tbody id="matches-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td>Solo</td>
+                  <td>Desert Storm</td>
+                  <td>2026-10-29</td>
+                  <td>18 min</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td>Duo</td>
+                  <td>Frozen Valley</td>
+                  <td>2026-10-30</td>
+                  <td>24 min</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td>Squad</td>
+                  <td>Lost Island</td>
+                  <td>2026-10-31</td>
+                  <td>21 min</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Maps Content -->
+      <section id="maps" class="page hidden">
+        <div class="flex flex-row space-x-2 items-center">
+          <i data-lucide="map" class="text-primary"></i>
+          <h1 class="text-4xl font-bold text-base-content">Maps</h1>
+        </div>
+
+        <p class="mx-auto mt-2 text-slate-400">Maps Focused Dashboard</p>
+
+        <div class="divider"></div>
+
+        <!-- Maps Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="maps-search"
+                type="text"
+                placeholder="Search maps..."
+              />
+            </label>
+
+            <p id="maps-count" class="text-slate-400 text-sm">3 Maps</p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Map ID</th>
+                  <th>Map Name</th>
+                  <th>Size</th>
+                </tr>
+              </thead>
+
+              <tbody id="maps-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Desert Storm</td>
+                  <td>Large</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Frozen Valley</td>
+                  <td>Medium</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Lost Island</td>
+                  <td>Large</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game mode content -->
+      <section id="game-modes" class="page hidden">
+        <div class="flex flex-row space-x-2 items-center">
+          <i data-lucide="swords" class="text-primary"></i>
+          <h1 class="text-4xl font-bold text-base-content">Game Modes</h1>
+        </div>
+
+        <p class="mx-auto mt-2 text-slate-400">Game Modes Focused Dashboard</p>
+
+        <div class="divider"></div>
+
+        <!-- Game Modes Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="game-modes-search"
+                type="text"
+                placeholder="Search game modes..."
+              />
+            </label>
+
+            <p id="game-modes-count" class="text-slate-400 text-sm">
+              3 Game Modes
+            </p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Mode ID</th>
+                  <th>Mode Name</th>
+                  <th>Maximum Players</th>
+                </tr>
+              </thead>
+
+              <tbody id="game-modes-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Solo</td>
+                  <td>100</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Duo</td>
+                  <td>100</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Squad</td>
+                  <td>100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Skin Content -->
+      <section id="skins" class="page hidden">
+        <div class="flex flex-row space-x-2 items-center">
+          <i data-lucide="shirt" class="text-primary"></i>
+          <h1 class="text-4xl font-bold text-base-content">Skins</h1>
+        </div>
+
+        <p class="mx-auto mt-2 text-slate-400">
+          View for all available cosmetic skins
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Skins Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="skins-search"
+                type="text"
+                placeholder="Search skins..."
+              />
+            </label>
+
+            <p id="skins-count" class="text-slate-400 text-sm">4 Skins</p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Skin ID</th>
+                  <th>Skin Name</th>
+                  <th>Rarity</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+
+              <tbody id="skins-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Shadow Assassin</td>
+                  <td class="text-warning font-medium">Legendary</td>
+                  <td class="text-success">$19.99</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Golden Knight</td>
+                  <td class="text-purple-400 font-medium">Epic</td>
+                  <td class="text-success">$14.99</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Crimson Ghost</td>
+                  <td class="text-blue-400 font-medium">Rare</td>
+                  <td class="text-success">$9.99</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#4</td>
+                  <td class="font-semibold">Neon Warrior</td>
+                  <td class="text-green-400 font-medium">Uncommon</td>
+                  <td class="text-success">$4.99</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Purchases Content -->
+      <section id="purchases" class="page hidden">
+        <div class="flex flex-row space-x-2 items-center">
+          <i data-lucide="shopping-cart" class="text-primary"></i>
+          <h1 class="text-4xl font-bold text-base-content">Purchases</h1>
+        </div>
+
+        <p class="mx-auto mt-2 text-slate-400">
+          View for all the skin purchase transactions made by the players
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Purchases Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="purchases-search"
+                type="text"
+                placeholder="Search purchases..."
+              />
+            </label>
+
+            <p id="purchases-count" class="text-slate-400 text-sm">
+              3 Purchases
+            </p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Purchase ID</th>
+                  <th>Player</th>
+                  <th>Skin</th>
+                  <th>Price</th>
+                  <th>Purchase Date</th>
+                </tr>
+              </thead>
+
+              <tbody id="purchases-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Shadow</td>
+                  <td>Golden Knight</td>
+                  <td class="text-success">$14.99</td>
+                  <td>2026-10-29</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Ghost</td>
+                  <td>Shadow Assassin</td>
+                  <td class="text-success">$19.99</td>
+                  <td>2026-10-30</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Viper</td>
+                  <td>Crimson Ghost</td>
+                  <td class="text-success">$9.99</td>
+                  <td>2026-10-31</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- achievement content  -->
+      <section id="achievements" class="page hidden">
+        <div class="flex flex-row space-x-2 items-center">
+          <i data-lucide="trophy" class="text-primary"></i>
+          <h1 class="text-4xl font-bold text-base-content">Achievements</h1>
+        </div>
+
+        <p class="mx-auto mt-2 text-slate-400">
+          View for all available player achievements
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Achievements Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="achievements-search"
+                type="text"
+                placeholder="Search achievements..."
+              />
+            </label>
+
+            <p id="achievements-count" class="text-slate-400 text-sm">
+              3 Achievements
+            </p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Achievement ID</th>
+                  <th>Achievement Name</th>
+                  <th>Description</th>
+                  <th>Unlocked By</th>
+                </tr>
+              </thead>
+
+              <tbody id="achievements-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">First Blood</td>
+                  <td>Get your first elimination.</td>
+                  <td class="text-primary">12 Players</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Victory Royale</td>
+                  <td>Win your first match.</td>
+                  <td class="text-primary">8 Players</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Survivor</td>
+                  <td>Finish in the top 10.</td>
+                  <td class="text-primary">10 Players</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Simulate Match Modal -->
+    <dialog id="match-modal" class="modal">
+      <div class="modal-box">
+        <!-- Close Button -->
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3">
+          <h2 class="font-bold text-xl">Simulate Match</h2>
+        </div>
+
+        <p class="text-slate-400 text-sm mt-2">
+          Generate a new match with simulated player statistics.
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Modal Inputs -->
+        <div class="flex flex-col gap-4">
+          <!-- Game Mode -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Game Mode</legend>
+
+            <select id="match-mode" class="select w-full">
+              <option>Random</option>
+              <option>Solo</option>
+              <option>Duo</option>
+              <option>Squad</option>
+            </select>
+          </fieldset>
+
+          <!-- Map -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Map</legend>
+
+            <select id="match-map" class="select w-full">
+              <option>Random</option>
+              <option>Map 1</option>
+              <option>Map 2</option>
+            </select>
+          </fieldset>
+
+          <!-- Player Count -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Number of Players</legend>
+
+            <input
+              id="match-player-count"
+              type="number"
+              class="input w-full"
+              value="10"
+              min="2"
+            />
+          </fieldset>
+        </div>
+
+        <!-- Modal Buttons -->
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-ghost">Cancel</button>
+          </form>
+
+          <button id="confirm-match" class="btn btn-primary">
+            Simulate Match
+          </button>
+        </div>
+      </div>
+
+      <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
+
+    <!-- Register Player Modal -->
+    <dialog id="player-modal" class="modal">
+      <div class="modal-box">
+        <!-- Close Button -->
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3">
+          <h2 class="font-bold text-xl">Register Player</h2>
+        </div>
+
+        <p class="text-slate-400 text-sm mt-2">
+          Register a new player in the Battle Royale database.
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Modal Inputs -->
+        <div class="flex flex-col gap-4">
+          <!-- Username -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Username</legend>
+
+            <input
+              id="player-username"
+              type="text"
+              class="input w-full"
+              placeholder="Enter username"
+            />
+          </fieldset>
+
+          <!-- Email -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Email</legend>
+
+            <input
+              id="player-email"
+              type="email"
+              class="input w-full"
+              placeholder="Enter email address"
+            />
+          </fieldset>
+        </div>
+
+        <!-- Modal Buttons -->
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-ghost">Cancel</button>
+          </form>
+
+          <button id="confirm-player" class="btn btn-primary">
+            Register Player
+          </button>
+        </div>
+      </div>
+
+      <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
+
+    <!-- Simulate Purchase Modal -->
+    <dialog id="purchase-modal" class="modal">
+      <div class="modal-box">
+        <!-- Close Button -->
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3">
+          <h2 class="font-bold text-xl">Simulate Purchase</h2>
+        </div>
+
+        <p class="text-slate-400 text-sm mt-2">
+          Simulate a player purchasing a skin.
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Modal Inputs -->
+        <div class="flex flex-col gap-4">
+          <!-- Player -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Player</legend>
+
+            <select id="purchase-player" class="select w-full">
+              <option value="random">Random Player</option>
+              <option value="1">Shadow</option>
+              <option value="2">Ghost</option>
+              <option value="3">Viper</option>
+            </select>
+          </fieldset>
+
+          <!-- Skin -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Skin</legend>
+
+            <select id="purchase-skin" class="select w-full">
+              <option value="random">Random Skin</option>
+              <option value="1">Shadow Assassin</option>
+              <option value="2">Golden Knight</option>
+              <option value="3">Crimson Ghost</option>
+            </select>
+          </fieldset>
+        </div>
+
+        <!-- Modal Buttons -->
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-ghost">Cancel</button>
+          </form>
+
+          <button id="confirm-purchase" class="btn btn-primary">
+            Simulate Purchase
+          </button>
+        </div>
+      </div>
+
+      <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
+    <!-- Unlock Achievement Modal -->
+    <dialog id="achievement-modal" class="modal">
+      <div class="modal-box">
+        <!-- Close Button -->
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3">
+          <h2 class="font-bold text-xl">Unlock Achievement</h2>
+        </div>
+
+        <p class="text-slate-400 text-sm mt-2">
+          Assign an achievement to a player.
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Modal Inputs -->
+        <div class="flex flex-col gap-4">
+          <!-- Player -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Player</legend>
+
+            <select id="achievement-player" class="select w-full">
+              <option value="random">Random Player</option>
+              <option value="1">Shadow</option>
+              <option value="2">Ghost</option>
+              <option value="3">Viper</option>
+            </select>
+          </fieldset>
+
+          <!-- Achievement -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Achievement</legend>
+
+            <select id="achievement-type" class="select w-full">
+              <option value="random">Random Achievement</option>
+              <option value="1">First Blood</option>
+              <option value="2">Victory Royale</option>
+              <option value="3">Survivor</option>
+            </select>
+          </fieldset>
+        </div>
+
+        <!-- Modal Buttons -->
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-ghost">Cancel</button>
+          </form>
+
+          <button id="confirm-achievement" class="btn btn-primary">
+            Unlock Achievement
+          </button>
+        </div>
+      </div>
+
+      <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
 
     <script src="/static/dashboard.js"></script>
+
+    <script>
+      lucide.createIcons();
+    </script>
   </body>
 </html>
