@@ -590,6 +590,10 @@ async function loadDashboard() {
 // Load the dashboard when the website starts
 loadDashboard();
 
+function formatRevenue(amount) {
+  return "$" + Number(amount).toFixed(2);
+}
+
 const totalMatches = document.getElementById("total-matches");
 const totalAchievements = document.getElementById("total-achievements");
 
@@ -820,5 +824,98 @@ registerButton.addEventListener("click", async () => {
     playerStatus.textContent = "Could not register the player.";
     registering = false;
     registerButton.disabled = false;
+  }
+});
+const purchaseButton = document.getElementById("confirm-purchase");
+const purchaseStatus = document.getElementById("purchase-status");
+const purchaseModal = document.getElementById("purchase-modal");
+const purchasePlayer = document.getElementById("purchase-player");
+const purchaseSkin = document.getElementById("purchase-skin");
+let purchasing = false;
+let purchaseOptionsRequest = 0;
+
+async function loadPurchaseOptions() {
+  const requestId = ++purchaseOptionsRequest;
+  try {
+    const [playersResponse, skinsResponse] = await Promise.all([
+      fetch("/api/players?limit=100"),
+      fetch("/api/skins"),
+    ]);
+    const players = await playersResponse.json();
+    const skins = await skinsResponse.json();
+    if (requestId !== purchaseOptionsRequest) {
+      return;
+    }
+    if (!playersResponse.ok || !skinsResponse.ok) {
+      purchaseStatus.hidden = false;
+      purchaseStatus.textContent = "Could not load players and skins.";
+      return;
+    }
+    fillSelect(purchasePlayer, players, "player_id", "username", "Random Player");
+    fillSelect(purchaseSkin, skins, "skin_id", "skin_name", "Random Skin");
+  } catch (error) {
+    if (requestId !== purchaseOptionsRequest) {
+      return;
+    }
+    purchaseStatus.hidden = false;
+    purchaseStatus.textContent = "Could not load players and skins.";
+  }
+}
+
+purchaseModal.addEventListener("toggle", (event) => {
+  if (event.newState === "open") {
+    loadPurchaseOptions();
+  }
+});
+
+purchaseModal.addEventListener("close", () => {
+  purchaseOptionsRequest += 1;
+  purchasePlayer.value = "random";
+  purchaseSkin.value = "random";
+  purchaseStatus.textContent = "";
+  purchaseStatus.hidden = true;
+  purchasing = false;
+  purchaseButton.disabled = false;
+});
+
+purchaseButton.addEventListener("click", async () => {
+  if (purchasing) {
+    return;
+  }
+
+  purchasing = true;
+  purchaseButton.disabled = true;
+  purchaseStatus.hidden = false;
+  purchaseStatus.textContent = "Recording purchase...";
+
+  try {
+    const response = await fetch("/api/simulate/purchase", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        player_id: purchasePlayer.value,
+        skin_id: purchaseSkin.value,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      purchaseStatus.textContent =
+        data.error || "Could not record the purchase.";
+      purchasing = false;
+      purchaseButton.disabled = false;
+      return;
+    }
+
+    purchaseStatus.textContent = `${data.username} bought ${data.skin_name} for ${formatRevenue(data.price_paid)}.`;
+    await Promise.allSettled([
+      loadOverview(),
+      loadPurchases(),
+      loadPopularSkins(),
+    ]);
+    window.setTimeout(() => purchaseModal.close(), 1200);
+  } catch (error) {
+    purchaseStatus.textContent = "Could not record the purchase.";
+    purchasing = false;
+    purchaseButton.disabled = false;
   }
 });
