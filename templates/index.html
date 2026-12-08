@@ -37,7 +37,7 @@
   <body class="flex h-screen overflow-hidden bg-base-300 p-8 gap-6">
     <!-- Sidebar -->
     <aside
-      class="w-64 h-full shrink-0 bg-base-100 rounded-lg p-4 overflow-y-auto"
+      class="w-64 h-full shrink-0 bg-base-100 rounded-lg p-4 overflow-y-auto flex flex-col"
     >
       <!-- Title -->
       <div class="flex flex-row space-x-4 items-center">
@@ -117,6 +117,64 @@
           </button>
         </li>
       </ul>
+
+      <!-- Simulation Menu -->
+      <div class="pt-4">
+        <div class="dropdown dropdown-bottom w-full">
+          <!-- Dropdown Button -->
+          <button tabindex="0" class="btn btn-primary w-full">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+            Simulate Activity
+            <i data-lucide="chevron-down" class="w-4 h-4 ml-auto"></i>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <ul
+            tabindex="0"
+            class="dropdown-content menu bg-base-200 rounded-lg z-50 w-full p-2 shadow-lg mt-2 border border-base-content/10"
+          >
+            <li class="menu-title">Choose an action</li>
+
+            <li>
+              <button
+                onclick="document.getElementById('match-modal').showModal()"
+              >
+                <i data-lucide="mouse-right" class="w-5 h-5"></i>
+                Simulate Match
+              </button>
+            </li>
+
+            <li>
+              <button
+                onclick="document.getElementById('player-modal').showModal()"
+              >
+                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                Register Player
+              </button>
+            </li>
+
+            <li>
+              <button
+                onclick="document.getElementById('purchase-modal').showModal()"
+              >
+                <i data-lucide="circle-dollar-sign" class="w-5 h-5"></i>
+                Simulate Purchase
+              </button>
+            </li>
+
+            <li>
+              <button
+                onclick="
+                  document.getElementById('achievement-modal').showModal()
+                "
+              >
+                <i data-lucide="award" class="w-5 h-5"></i>
+                Unlock Achievement
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
     </aside>
 
     <!-- Main content -->
@@ -404,6 +462,289 @@
         <div class="divider"></div>
       </section>
     </main>
+
+    <!-- Simulate Match Modal -->
+    <dialog id="match-modal" class="modal">
+      <div class="modal-box">
+        <!-- Close Button -->
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3">
+          <h2 class="font-bold text-xl">Simulate Match</h2>
+        </div>
+
+        <p class="text-slate-400 text-sm mt-2">
+          Generate a new match with simulated player statistics.
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Modal Inputs -->
+        <div class="flex flex-col gap-4">
+          <!-- Game Mode -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Game Mode</legend>
+
+            <select id="match-mode" class="select w-full">
+              <option>Random</option>
+              <option>Solo</option>
+              <option>Duo</option>
+              <option>Squad</option>
+            </select>
+          </fieldset>
+
+          <!-- Map -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Map</legend>
+
+            <select id="match-map" class="select w-full">
+              <option>Random</option>
+              <option>Map 1</option>
+              <option>Map 2</option>
+            </select>
+          </fieldset>
+
+          <!-- Player Count -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Number of Players</legend>
+
+            <input
+              id="match-player-count"
+              type="number"
+              class="input w-full"
+              value="10"
+              min="2"
+            />
+          </fieldset>
+        </div>
+
+        <!-- Modal Buttons -->
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-ghost">Cancel</button>
+          </form>
+
+          <button id="confirm-match" class="btn btn-primary">
+            Simulate Match
+          </button>
+        </div>
+      </div>
+
+      <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
+
+    <!-- Register Player Modal -->
+    <dialog id="player-modal" class="modal">
+      <div class="modal-box">
+        <!-- Close Button -->
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3">
+          <h2 class="font-bold text-xl">Register Player</h2>
+        </div>
+
+        <p class="text-slate-400 text-sm mt-2">
+          Register a new player in the Battle Royale database.
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Modal Inputs -->
+        <div class="flex flex-col gap-4">
+          <!-- Username -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Username</legend>
+
+            <input
+              id="player-username"
+              type="text"
+              class="input w-full"
+              placeholder="Enter username"
+            />
+          </fieldset>
+
+          <!-- Email -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Email</legend>
+
+            <input
+              id="player-email"
+              type="email"
+              class="input w-full"
+              placeholder="Enter email address"
+            />
+          </fieldset>
+        </div>
+
+        <!-- Modal Buttons -->
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-ghost">Cancel</button>
+          </form>
+
+          <button id="confirm-player" class="btn btn-primary">
+            Register Player
+          </button>
+        </div>
+      </div>
+
+      <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
+
+    <!-- Simulate Purchase Modal -->
+    <dialog id="purchase-modal" class="modal">
+      <div class="modal-box">
+        <!-- Close Button -->
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3">
+          <h2 class="font-bold text-xl">Simulate Purchase</h2>
+        </div>
+
+        <p class="text-slate-400 text-sm mt-2">
+          Simulate a player purchasing a skin.
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Modal Inputs -->
+        <div class="flex flex-col gap-4">
+          <!-- Player -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Player</legend>
+
+            <select id="purchase-player" class="select w-full">
+              <option value="random">Random Player</option>
+              <option value="1">Shadow</option>
+              <option value="2">Ghost</option>
+              <option value="3">Viper</option>
+            </select>
+          </fieldset>
+
+          <!-- Skin -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Skin</legend>
+
+            <select id="purchase-skin" class="select w-full">
+              <option value="random">Random Skin</option>
+              <option value="1">Shadow Assassin</option>
+              <option value="2">Golden Knight</option>
+              <option value="3">Crimson Ghost</option>
+            </select>
+          </fieldset>
+        </div>
+
+        <!-- Modal Buttons -->
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-ghost">Cancel</button>
+          </form>
+
+          <button id="confirm-purchase" class="btn btn-primary">
+            Simulate Purchase
+          </button>
+        </div>
+      </div>
+
+      <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
+    <!-- Unlock Achievement Modal -->
+    <dialog id="achievement-modal" class="modal">
+      <div class="modal-box">
+        <!-- Close Button -->
+        <form method="dialog">
+          <button
+            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3">
+          <h2 class="font-bold text-xl">Unlock Achievement</h2>
+        </div>
+
+        <p class="text-slate-400 text-sm mt-2">
+          Assign an achievement to a player.
+        </p>
+
+        <div class="divider"></div>
+
+        <!-- Modal Inputs -->
+        <div class="flex flex-col gap-4">
+          <!-- Player -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Player</legend>
+
+            <select id="achievement-player" class="select w-full">
+              <option value="random">Random Player</option>
+              <option value="1">Shadow</option>
+              <option value="2">Ghost</option>
+              <option value="3">Viper</option>
+            </select>
+          </fieldset>
+
+          <!-- Achievement -->
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Achievement</legend>
+
+            <select id="achievement-type" class="select w-full">
+              <option value="random">Random Achievement</option>
+              <option value="1">First Blood</option>
+              <option value="2">Victory Royale</option>
+              <option value="3">Survivor</option>
+            </select>
+          </fieldset>
+        </div>
+
+        <!-- Modal Buttons -->
+        <div class="modal-action">
+          <form method="dialog">
+            <button class="btn btn-ghost">Cancel</button>
+          </form>
+
+          <button id="confirm-achievement" class="btn btn-primary">
+            Unlock Achievement
+          </button>
+        </div>
+      </div>
+
+      <!-- Close when clicking outside -->
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
 
     <script src="/static/dashboard.js"></script>
 
