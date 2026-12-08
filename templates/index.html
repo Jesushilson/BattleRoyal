@@ -227,7 +227,7 @@
             </div>
 
             <div class="stat-title">Total Revenue</div>
-            <div class="stat-value" id="total-revenue">$248.50</div>
+            <div class="stat-value" id="total-revenue"></div>
             <div class="stat-desc">From skin purchases</div>
           </div>
 
@@ -1038,9 +1038,6 @@
 
             <select id="purchase-player" class="select w-full">
               <option value="random">Random Player</option>
-              <option value="1">Shadow</option>
-              <option value="2">Ghost</option>
-              <option value="3">Viper</option>
             </select>
           </fieldset>
 
@@ -1050,12 +1047,11 @@
 
             <select id="purchase-skin" class="select w-full">
               <option value="random">Random Skin</option>
-              <option value="1">Shadow Assassin</option>
-              <option value="2">Golden Knight</option>
-              <option value="3">Crimson Ghost</option>
             </select>
           </fieldset>
         </div>
+
+        <p id="purchase-status" class="text-sm mt-2 text-slate-300" hidden></p>
 
         <!-- Modal Buttons -->
         <div class="modal-action">
