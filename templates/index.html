@@ -201,7 +201,7 @@
             </div>
 
             <div class="stat-title">Total Players</div>
-            <div class="stat-value" id="total-players">15</div>
+            <div class="stat-value" id="total-players">—</div>
             <div class="stat-desc">Registered players</div>
           </div>
 
@@ -214,7 +214,7 @@
             </div>
 
             <div class="stat-title">Total Matches</div>
-            <div class="stat-value" id="total-matches">12</div>
+            <div class="stat-value" id="total-matches">—</div>
             <div class="stat-desc">Completed matches</div>
           </div>
 
@@ -227,7 +227,7 @@
             </div>
 
             <div class="stat-title">Total Revenue</div>
-            <div class="stat-value" id="total-revenue">$248.50</div>
+            <div class="stat-value" id="total-revenue">—</div>
             <div class="stat-desc">From skin purchases</div>
           </div>
 
@@ -240,7 +240,7 @@
             </div>
 
             <div class="stat-title">Achievements</div>
-            <div class="stat-value" id="total-achievements">32</div>
+            <div class="stat-value" id="total-achievements">—</div>
             <div class="stat-desc">Total unlocked by players</div>
           </div>
         </div>
@@ -255,14 +255,14 @@
               <h2 class="text-xl font-bold">Best Players</h2>
             </div>
 
-            <button class="btn btn-ghost btn-sm text-primary">
+            <button class="btn btn-ghost btn-sm text-primary" onclick="document.querySelector('.nav-button[data-page=players]').click()">
               View all players
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </div>
 
           <p class="text-slate-400 text-sm mb-4">
-            Top performing players across all matches
+            Top players ranked by total recorded match score
           </p>
 
           <!-- Leaderboard Table -->
@@ -276,63 +276,13 @@
                   <th>Matches</th>
                   <th>Wins</th>
                   <th>Kills</th>
-                  <th>K/D</th>
+                  <th>Total Score</th>
                   <th>Win Rate</th>
                 </tr>
               </thead>
 
               <!-- Table Data -->
-              <tbody id="leaderboard-body">
-                <tr class="hover:bg-base-200">
-                  <td class="text-warning font-bold">#1</td>
-                  <td class="font-semibold">Hilson Jesus</td>
-                  <td>12</td>
-                  <td>8</td>
-                  <td>64</td>
-                  <td class="text-success">3.20</td>
-                  <td>66.7%</td>
-                </tr>
-
-                <tr class="hover:bg-base-200">
-                  <td class="text-slate-300 font-bold">#2</td>
-                  <td class="font-semibold">Jay</td>
-                  <td>12</td>
-                  <td>6</td>
-                  <td>52</td>
-                  <td class="text-success">2.60</td>
-                  <td>50.0%</td>
-                </tr>
-
-                <tr class="hover:bg-base-200">
-                  <td class="text-orange-400 font-bold">#3</td>
-                  <td class="font-semibold">Rodrigo</td>
-                  <td>10</td>
-                  <td>4</td>
-                  <td>41</td>
-                  <td class="text-success">2.05</td>
-                  <td>40.0%</td>
-                </tr>
-
-                <tr class="hover:bg-base-200">
-                  <td class="text-slate-400 font-bold">#4</td>
-                  <td class="font-semibold">Reaper</td>
-                  <td>9</td>
-                  <td>3</td>
-                  <td>35</td>
-                  <td class="text-success">1.75</td>
-                  <td>33.3%</td>
-                </tr>
-
-                <tr class="hover:bg-base-200">
-                  <td class="text-slate-400 font-bold">#5</td>
-                  <td class="font-semibold">Phoenix</td>
-                  <td>8</td>
-                  <td>2</td>
-                  <td>28</td>
-                  <td class="text-success">1.40</td>
-                  <td>25.0%</td>
-                </tr>
-              </tbody>
+              <tbody id="leaderboard-body"></tbody>
             </table>
           </div>
         </div>
@@ -402,7 +352,7 @@
             </label>
 
             <!-- Record Count -->
-            <p id="players-count" class="text-slate-400 text-sm">3 Players</p>
+            <p id="players-count" class="text-slate-400 text-sm">0 Players</p>
           </div>
 
           <!-- Table -->
@@ -412,33 +362,11 @@
                 <tr>
                   <th>Player ID</th>
                   <th>Username</th>
-                  <th>Email</th>
-                  <th>Date Joined</th>
+                  <th>Date of Birth</th>
                 </tr>
               </thead>
 
-              <tbody id="players-table-body">
-                <tr class="hover:bg-base-300">
-                  <td>#1</td>
-                  <td class="font-semibold">Shadow</td>
-                  <td>shadow@example.com</td>
-                  <td>2026-10-29</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#2</td>
-                  <td class="font-semibold">Ghost</td>
-                  <td>ghost@example.com</td>
-                  <td>2026-10-29</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#3</td>
-                  <td class="font-semibold">Viper</td>
-                  <td>viper@example.com</td>
-                  <td>2026-10-30</td>
-                </tr>
-              </tbody>
+              <tbody id="players-table-body"></tbody>
             </table>
           </div>
         </div>
@@ -468,7 +396,7 @@
               />
             </label>
 
-            <p id="matches-count" class="text-slate-400 text-sm">3 Matches</p>
+            <p id="matches-count" class="text-slate-400 text-sm">0 Matches</p>
           </div>
 
           <!-- Table -->
@@ -479,36 +407,13 @@
                   <th>Game ID</th>
                   <th>Game Mode</th>
                   <th>Map</th>
-                  <th>Date Played</th>
-                  <th>Duration</th>
+                  <th>Game Date</th>
+                  <th>Game Time</th>
+                  <th>Region</th>
                 </tr>
               </thead>
 
-              <tbody id="matches-table-body">
-                <tr class="hover:bg-base-300">
-                  <td>#1</td>
-                  <td>Solo</td>
-                  <td>Desert Storm</td>
-                  <td>2026-10-29</td>
-                  <td>18 min</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#2</td>
-                  <td>Duo</td>
-                  <td>Frozen Valley</td>
-                  <td>2026-10-30</td>
-                  <td>24 min</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#3</td>
-                  <td>Squad</td>
-                  <td>Lost Island</td>
-                  <td>2026-10-31</td>
-                  <td>21 min</td>
-                </tr>
-              </tbody>
+              <tbody id="matches-table-body"></tbody>
             </table>
           </div>
         </div>
@@ -538,7 +443,7 @@
               />
             </label>
 
-            <p id="maps-count" class="text-slate-400 text-sm">3 Maps</p>
+            <p id="maps-count" class="text-slate-400 text-sm">0 Maps</p>
           </div>
 
           <!-- Table -->
@@ -552,25 +457,7 @@
                 </tr>
               </thead>
 
-              <tbody id="maps-table-body">
-                <tr class="hover:bg-base-300">
-                  <td>#1</td>
-                  <td class="font-semibold">Desert Storm</td>
-                  <td>Large</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#2</td>
-                  <td class="font-semibold">Frozen Valley</td>
-                  <td>Medium</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#3</td>
-                  <td class="font-semibold">Lost Island</td>
-                  <td>Large</td>
-                </tr>
-              </tbody>
+              <tbody id="maps-table-body"></tbody>
             </table>
           </div>
         </div>
@@ -600,9 +487,7 @@
               />
             </label>
 
-            <p id="game-modes-count" class="text-slate-400 text-sm">
-              3 Game Modes
-            </p>
+            <p id="game-modes-count" class="text-slate-400 text-sm">0 Game Modes</p>
           </div>
 
           <!-- Table -->
@@ -612,29 +497,14 @@
                 <tr>
                   <th>Mode ID</th>
                   <th>Mode Name</th>
-                  <th>Maximum Players</th>
+                  <th>Description</th>
+                  <th>Team Size</th>
+                  <th>Max Players</th>
+                  <th>Difficulty</th>
                 </tr>
               </thead>
 
-              <tbody id="game-modes-table-body">
-                <tr class="hover:bg-base-300">
-                  <td>#1</td>
-                  <td class="font-semibold">Solo</td>
-                  <td>100</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#2</td>
-                  <td class="font-semibold">Duo</td>
-                  <td>100</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#3</td>
-                  <td class="font-semibold">Squad</td>
-                  <td>100</td>
-                </tr>
-              </tbody>
+              <tbody id="game-modes-table-body"></tbody>
             </table>
           </div>
         </div>
@@ -648,7 +518,7 @@
         </div>
 
         <p class="mx-auto mt-2 text-slate-400">
-          View for all available cosmetic skins
+          View all available cosmetic skins
         </p>
 
         <div class="divider"></div>
@@ -666,7 +536,7 @@
               />
             </label>
 
-            <p id="skins-count" class="text-slate-400 text-sm">4 Skins</p>
+            <p id="skins-count" class="text-slate-400 text-sm">0 Skins</p>
           </div>
 
           <!-- Table -->
@@ -677,39 +547,10 @@
                   <th>Skin ID</th>
                   <th>Skin Name</th>
                   <th>Rarity</th>
-                  <th>Price</th>
                 </tr>
               </thead>
 
-              <tbody id="skins-table-body">
-                <tr class="hover:bg-base-300">
-                  <td>#1</td>
-                  <td class="font-semibold">Shadow Assassin</td>
-                  <td class="text-warning font-medium">Legendary</td>
-                  <td class="text-success">$19.99</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#2</td>
-                  <td class="font-semibold">Golden Knight</td>
-                  <td class="text-purple-400 font-medium">Epic</td>
-                  <td class="text-success">$14.99</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#3</td>
-                  <td class="font-semibold">Crimson Ghost</td>
-                  <td class="text-blue-400 font-medium">Rare</td>
-                  <td class="text-success">$9.99</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#4</td>
-                  <td class="font-semibold">Neon Warrior</td>
-                  <td class="text-green-400 font-medium">Uncommon</td>
-                  <td class="text-success">$4.99</td>
-                </tr>
-              </tbody>
+              <tbody id="skins-table-body"></tbody>
             </table>
           </div>
         </div>
@@ -723,7 +564,7 @@
         </div>
 
         <p class="mx-auto mt-2 text-slate-400">
-          View for all the skin purchase transactions made by the players
+          View all the skin purchase transactions made by the players
         </p>
 
         <div class="divider"></div>
@@ -741,9 +582,7 @@
               />
             </label>
 
-            <p id="purchases-count" class="text-slate-400 text-sm">
-              3 Purchases
-            </p>
+            <p id="purchases-count" class="text-slate-400 text-sm">0 Purchases</p>
           </div>
 
           <!-- Table -->
@@ -754,36 +593,12 @@
                   <th>Purchase ID</th>
                   <th>Player</th>
                   <th>Skin</th>
-                  <th>Price</th>
-                  <th>Purchase Date</th>
+                  <th>Date Purchased</th>
+                  <th>Price Paid</th>
                 </tr>
               </thead>
 
-              <tbody id="purchases-table-body">
-                <tr class="hover:bg-base-300">
-                  <td>#1</td>
-                  <td class="font-semibold">Shadow</td>
-                  <td>Golden Knight</td>
-                  <td class="text-success">$14.99</td>
-                  <td>2026-10-29</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#2</td>
-                  <td class="font-semibold">Ghost</td>
-                  <td>Shadow Assassin</td>
-                  <td class="text-success">$19.99</td>
-                  <td>2026-10-30</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#3</td>
-                  <td class="font-semibold">Viper</td>
-                  <td>Crimson Ghost</td>
-                  <td class="text-success">$9.99</td>
-                  <td>2026-10-31</td>
-                </tr>
-              </tbody>
+              <tbody id="purchases-table-body"></tbody>
             </table>
           </div>
         </div>
@@ -797,7 +612,7 @@
         </div>
 
         <p class="mx-auto mt-2 text-slate-400">
-          View for all available player achievements
+          View all available player achievements
         </p>
 
         <div class="divider"></div>
@@ -815,9 +630,7 @@
               />
             </label>
 
-            <p id="achievements-count" class="text-slate-400 text-sm">
-              3 Achievements
-            </p>
+            <p id="achievements-count" class="text-slate-400 text-sm">0 Achievements</p>
           </div>
 
           <!-- Table -->
@@ -826,34 +639,14 @@
               <thead>
                 <tr>
                   <th>Achievement ID</th>
-                  <th>Achievement Name</th>
+                  <th>Name</th>
                   <th>Description</th>
+                  <th>Points Needed</th>
                   <th>Unlocked By</th>
                 </tr>
               </thead>
 
-              <tbody id="achievements-table-body">
-                <tr class="hover:bg-base-300">
-                  <td>#1</td>
-                  <td class="font-semibold">First Blood</td>
-                  <td>Get your first elimination.</td>
-                  <td class="text-primary">12 Players</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#2</td>
-                  <td class="font-semibold">Victory Royale</td>
-                  <td>Win your first match.</td>
-                  <td class="text-primary">8 Players</td>
-                </tr>
-
-                <tr class="hover:bg-base-300">
-                  <td>#3</td>
-                  <td class="font-semibold">Survivor</td>
-                  <td>Finish in the top 10.</td>
-                  <td class="text-primary">10 Players</td>
-                </tr>
-              </tbody>
+              <tbody id="achievements-table-body"></tbody>
             </table>
           </div>
         </div>
@@ -890,10 +683,7 @@
             <legend class="fieldset-legend">Game Mode</legend>
 
             <select id="match-mode" class="select w-full">
-              <option>Random</option>
-              <option>Solo</option>
-              <option>Duo</option>
-              <option>Squad</option>
+              <option value="random">Random Game Mode</option>
             </select>
           </fieldset>
 
@@ -902,9 +692,7 @@
             <legend class="fieldset-legend">Map</legend>
 
             <select id="match-map" class="select w-full">
-              <option>Random</option>
-              <option>Map 1</option>
-              <option>Map 2</option>
+              <option value="random">Random Map</option>
             </select>
           </fieldset>
 
@@ -977,15 +765,14 @@
             />
           </fieldset>
 
-          <!-- Email -->
+          <!-- Date of Birth -->
           <fieldset class="fieldset">
-            <legend class="fieldset-legend">Email</legend>
+            <legend class="fieldset-legend">Date of Birth</legend>
 
             <input
-              id="player-email"
-              type="email"
+              id="player-date-of-birth"
+              type="date"
               class="input w-full"
-              placeholder="Enter email address"
             />
           </fieldset>
         </div>
@@ -1039,9 +826,6 @@
 
             <select id="purchase-player" class="select w-full">
               <option value="random">Random Player</option>
-              <option value="1">Shadow</option>
-              <option value="2">Ghost</option>
-              <option value="3">Viper</option>
             </select>
           </fieldset>
 
@@ -1051,9 +835,6 @@
 
             <select id="purchase-skin" class="select w-full">
               <option value="random">Random Skin</option>
-              <option value="1">Shadow Assassin</option>
-              <option value="2">Golden Knight</option>
-              <option value="3">Crimson Ghost</option>
             </select>
           </fieldset>
         </div>
@@ -1106,9 +887,6 @@
 
             <select id="achievement-player" class="select w-full">
               <option value="random">Random Player</option>
-              <option value="1">Shadow</option>
-              <option value="2">Ghost</option>
-              <option value="3">Viper</option>
             </select>
           </fieldset>
 
@@ -1118,9 +896,6 @@
 
             <select id="achievement-type" class="select w-full">
               <option value="random">Random Achievement</option>
-              <option value="1">First Blood</option>
-              <option value="2">Victory Royale</option>
-              <option value="3">Survivor</option>
             </select>
           </fieldset>
         </div>
