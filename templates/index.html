@@ -974,21 +974,20 @@
               type="text"
               class="input w-full"
               placeholder="Enter username"
+              maxlength="50"
+              required
             />
           </fieldset>
 
-          <!-- Email -->
+          <!-- Date of birth -->
           <fieldset class="fieldset">
-            <legend class="fieldset-legend">Email</legend>
+            <legend class="fieldset-legend">Date of birth</legend>
 
-            <input
-              id="player-email"
-              type="email"
-              class="input w-full"
-              placeholder="Enter email address"
-            />
+            <input id="player-dob" type="date" class="input w-full" required />
           </fieldset>
         </div>
+
+        <p id="player-status" class="text-sm mt-2 text-slate-300" hidden></p>
 
         <!-- Modal Buttons -->
         <div class="modal-action">
