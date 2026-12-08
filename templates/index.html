@@ -255,7 +255,12 @@
               <h2 class="text-xl font-bold">Best Players</h2>
             </div>
 
-            <button class="btn btn-ghost btn-sm text-primary" onclick="document.querySelector('.nav-button[data-page=players]').click()">
+            <button
+              class="btn btn-ghost btn-sm text-primary"
+              onclick="
+                document.querySelector('.nav-button[data-page=players]').click()
+              "
+            >
               View all players
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
@@ -362,7 +367,14 @@
                 <tr>
                   <th>Player ID</th>
                   <th>Username</th>
-                  <th>Date of Birth</th>
+                  <th>Matches</th>
+                  <th>Wins</th>
+                  <th>Total Kills</th>
+                  <th>Total Score</th>
+                  <th>Win Rate</th>
+                  <th>Purchase Count</th>
+                  <th>Total Spent</th>
+                  <th>Achievements Earned</th>
                 </tr>
               </thead>
 
@@ -410,6 +422,9 @@
                   <th>Game Date</th>
                   <th>Game Time</th>
                   <th>Region</th>
+                  <th>Players Recorded</th>
+                  <th>Total Kills</th>
+                  <th>Total Score</th>
                 </tr>
               </thead>
 
@@ -454,6 +469,7 @@
                   <th>Map ID</th>
                   <th>Map Name</th>
                   <th>Size</th>
+                  <th>Match Count</th>
                 </tr>
               </thead>
 
@@ -487,7 +503,9 @@
               />
             </label>
 
-            <p id="game-modes-count" class="text-slate-400 text-sm">0 Game Modes</p>
+            <p id="game-modes-count" class="text-slate-400 text-sm">
+              0 Game Modes
+            </p>
           </div>
 
           <!-- Table -->
@@ -547,6 +565,8 @@
                   <th>Skin ID</th>
                   <th>Skin Name</th>
                   <th>Rarity</th>
+                  <th>Times Purchased</th>
+                  <th>Total Revenue</th>
                 </tr>
               </thead>
 
@@ -582,7 +602,9 @@
               />
             </label>
 
-            <p id="purchases-count" class="text-slate-400 text-sm">0 Purchases</p>
+            <p id="purchases-count" class="text-slate-400 text-sm">
+              0 Purchases
+            </p>
           </div>
 
           <!-- Table -->
@@ -593,6 +615,7 @@
                   <th>Purchase ID</th>
                   <th>Player</th>
                   <th>Skin</th>
+                  <th>Rarity</th>
                   <th>Date Purchased</th>
                   <th>Price Paid</th>
                 </tr>
@@ -630,7 +653,9 @@
               />
             </label>
 
-            <p id="achievements-count" class="text-slate-400 text-sm">0 Achievements</p>
+            <p id="achievements-count" class="text-slate-400 text-sm">
+              0 Achievements
+            </p>
           </div>
 
           <!-- Table -->
@@ -642,7 +667,7 @@
                   <th>Name</th>
                   <th>Description</th>
                   <th>Points Needed</th>
-                  <th>Unlocked By</th>
+                  <th>Players Earned</th>
                 </tr>
               </thead>
 
