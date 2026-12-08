@@ -193,3 +193,43 @@ const popularGameModesChart = new Chart(gameModesChart, {
     },
   },
 });
+
+// Enable searching for a table
+function setupTableSearch(searchId, tableId) {
+  // Get the search input and table
+  const search = document.getElementById(searchId);
+  const table = document.getElementById(tableId);
+
+  // Listen for changes in the search input
+  search.addEventListener("input", () => {
+    const query = search.value.toLowerCase();
+    const rows = table.querySelectorAll("tr");
+
+    // Check each row
+    rows.forEach((row) => {
+      const text = row.textContent.toLowerCase();
+
+      // Show or hide the row
+      if (text.includes(query)) {
+        row.classList.remove("hidden");
+      } else {
+        row.classList.add("hidden");
+      }
+    });
+  });
+}
+
+// Setup search for all tables
+setupTableSearch("players-search", "players-table-body");
+
+setupTableSearch("matches-search", "matches-table-body");
+
+setupTableSearch("maps-search", "maps-table-body");
+
+setupTableSearch("game-modes-search", "game-modes-table-body");
+
+setupTableSearch("skins-search", "skins-table-body");
+
+setupTableSearch("purchases-search", "purchases-table-body");
+
+setupTableSearch("achievements-search", "achievements-table-body");

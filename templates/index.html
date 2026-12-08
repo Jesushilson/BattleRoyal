@@ -180,7 +180,6 @@
     <!-- Main content -->
     <main class="flex-1 min-w-0 min-h-0 h-full overflow-y-auto p-4">
       <!-- Overview Content -->
-
       <section id="overview" class="page">
         <div class="flex flex-row space-x-2 items-center">
           <i data-lucide="layout-dashboard" class="text-primary"></i>
@@ -386,6 +385,63 @@
         <p class="mx-auto mt-2 text-slate-400">Player Focused Dashboard</p>
 
         <div class="divider"></div>
+
+        <!-- Players Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <!-- Search Bar -->
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+
+              <input
+                id="players-search"
+                type="text"
+                placeholder="Search players..."
+              />
+            </label>
+
+            <!-- Record Count -->
+            <p id="players-count" class="text-slate-400 text-sm">3 Players</p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Player ID</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Date Joined</th>
+                </tr>
+              </thead>
+
+              <tbody id="players-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Shadow</td>
+                  <td>shadow@example.com</td>
+                  <td>2026-10-29</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Ghost</td>
+                  <td>ghost@example.com</td>
+                  <td>2026-10-29</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Viper</td>
+                  <td>viper@example.com</td>
+                  <td>2026-10-30</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- Matches content -->
@@ -398,6 +454,64 @@
         <p class="mx-auto mt-2 text-slate-400">Matches Focused Dashboard</p>
 
         <div class="divider"></div>
+
+        <!-- Matches Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="matches-search"
+                type="text"
+                placeholder="Search matches..."
+              />
+            </label>
+
+            <p id="matches-count" class="text-slate-400 text-sm">3 Matches</p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Game ID</th>
+                  <th>Game Mode</th>
+                  <th>Map</th>
+                  <th>Date Played</th>
+                  <th>Duration</th>
+                </tr>
+              </thead>
+
+              <tbody id="matches-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td>Solo</td>
+                  <td>Desert Storm</td>
+                  <td>2026-10-29</td>
+                  <td>18 min</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td>Duo</td>
+                  <td>Frozen Valley</td>
+                  <td>2026-10-30</td>
+                  <td>24 min</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td>Squad</td>
+                  <td>Lost Island</td>
+                  <td>2026-10-31</td>
+                  <td>21 min</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- Maps Content -->
@@ -410,6 +524,56 @@
         <p class="mx-auto mt-2 text-slate-400">Maps Focused Dashboard</p>
 
         <div class="divider"></div>
+
+        <!-- Maps Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="maps-search"
+                type="text"
+                placeholder="Search maps..."
+              />
+            </label>
+
+            <p id="maps-count" class="text-slate-400 text-sm">3 Maps</p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Map ID</th>
+                  <th>Map Name</th>
+                  <th>Size</th>
+                </tr>
+              </thead>
+
+              <tbody id="maps-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Desert Storm</td>
+                  <td>Large</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Frozen Valley</td>
+                  <td>Medium</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Lost Island</td>
+                  <td>Large</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- Game mode content -->
@@ -422,6 +586,58 @@
         <p class="mx-auto mt-2 text-slate-400">Game Modes Focused Dashboard</p>
 
         <div class="divider"></div>
+
+        <!-- Game Modes Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="game-modes-search"
+                type="text"
+                placeholder="Search game modes..."
+              />
+            </label>
+
+            <p id="game-modes-count" class="text-slate-400 text-sm">
+              3 Game Modes
+            </p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Mode ID</th>
+                  <th>Mode Name</th>
+                  <th>Maximum Players</th>
+                </tr>
+              </thead>
+
+              <tbody id="game-modes-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Solo</td>
+                  <td>100</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Duo</td>
+                  <td>100</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Squad</td>
+                  <td>100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- Skin Content -->
@@ -431,9 +647,72 @@
           <h1 class="text-4xl font-bold text-base-content">Skins</h1>
         </div>
 
-        <p class="mx-auto mt-2 text-slate-400">Skins Focused Dashboard</p>
+        <p class="mx-auto mt-2 text-slate-400">
+          View for all available cosmetic skins
+        </p>
 
         <div class="divider"></div>
+
+        <!-- Skins Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="skins-search"
+                type="text"
+                placeholder="Search skins..."
+              />
+            </label>
+
+            <p id="skins-count" class="text-slate-400 text-sm">4 Skins</p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Skin ID</th>
+                  <th>Skin Name</th>
+                  <th>Rarity</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+
+              <tbody id="skins-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Shadow Assassin</td>
+                  <td class="text-warning font-medium">Legendary</td>
+                  <td class="text-success">$19.99</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Golden Knight</td>
+                  <td class="text-purple-400 font-medium">Epic</td>
+                  <td class="text-success">$14.99</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Crimson Ghost</td>
+                  <td class="text-blue-400 font-medium">Rare</td>
+                  <td class="text-success">$9.99</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#4</td>
+                  <td class="font-semibold">Neon Warrior</td>
+                  <td class="text-green-400 font-medium">Uncommon</td>
+                  <td class="text-success">$4.99</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- Purchases Content -->
@@ -443,9 +722,71 @@
           <h1 class="text-4xl font-bold text-base-content">Purchases</h1>
         </div>
 
-        <p class="mx-auto mt-2 text-slate-400">Purchases Focused Dashboard</p>
+        <p class="mx-auto mt-2 text-slate-400">
+          View for all the skin purchase transactions made by the players
+        </p>
 
         <div class="divider"></div>
+
+        <!-- Purchases Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="purchases-search"
+                type="text"
+                placeholder="Search purchases..."
+              />
+            </label>
+
+            <p id="purchases-count" class="text-slate-400 text-sm">
+              3 Purchases
+            </p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Purchase ID</th>
+                  <th>Player</th>
+                  <th>Skin</th>
+                  <th>Price</th>
+                  <th>Purchase Date</th>
+                </tr>
+              </thead>
+
+              <tbody id="purchases-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">Shadow</td>
+                  <td>Golden Knight</td>
+                  <td class="text-success">$14.99</td>
+                  <td>2026-10-29</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Ghost</td>
+                  <td>Shadow Assassin</td>
+                  <td class="text-success">$19.99</td>
+                  <td>2026-10-30</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Viper</td>
+                  <td>Crimson Ghost</td>
+                  <td class="text-success">$9.99</td>
+                  <td>2026-10-31</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- achievement content  -->
@@ -456,10 +797,66 @@
         </div>
 
         <p class="mx-auto mt-2 text-slate-400">
-          Achievements Focused Dashboard
+          View for all available player achievements
         </p>
 
         <div class="divider"></div>
+
+        <!-- Achievements Table -->
+        <div class="bg-base-100 rounded-lg border border-base-content/10 p-6">
+          <!-- Table Controls -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <label class="input">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+              <input
+                id="achievements-search"
+                type="text"
+                placeholder="Search achievements..."
+              />
+            </label>
+
+            <p id="achievements-count" class="text-slate-400 text-sm">
+              3 Achievements
+            </p>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Achievement ID</th>
+                  <th>Achievement Name</th>
+                  <th>Description</th>
+                  <th>Unlocked By</th>
+                </tr>
+              </thead>
+
+              <tbody id="achievements-table-body">
+                <tr class="hover:bg-base-300">
+                  <td>#1</td>
+                  <td class="font-semibold">First Blood</td>
+                  <td>Get your first elimination.</td>
+                  <td class="text-primary">12 Players</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#2</td>
+                  <td class="font-semibold">Victory Royale</td>
+                  <td>Win your first match.</td>
+                  <td class="text-primary">8 Players</td>
+                </tr>
+
+                <tr class="hover:bg-base-300">
+                  <td>#3</td>
+                  <td class="font-semibold">Survivor</td>
+                  <td>Finish in the top 10.</td>
+                  <td class="text-primary">10 Players</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
     </main>
 
