@@ -1,3 +1,17 @@
+// Get data from the backend
+async function fetchData(endpoint) {
+  // Send a request to the API
+  const response = await fetch(endpoint);
+
+  // Check if the request was successful
+  if (!response.ok) {
+    throw new Error("Failed to fetch " + endpoint);
+  }
+
+  // Return the data
+  return await response.json();
+}
+
 // Get all navigation buttons
 const buttons = document.querySelectorAll(".nav-button");
 
@@ -233,3 +247,345 @@ setupTableSearch("skins-search", "skins-table-body");
 setupTableSearch("purchases-search", "purchases-table-body");
 
 setupTableSearch("achievements-search", "achievements-table-body");
+
+// Load the overview statistics
+async function loadOverview() {
+  // Get the data from the backend
+  const response = await fetch("/api/overview");
+
+  if (!response.ok) {
+    throw new Error("Failed to load overview");
+  }
+
+  const data = await response.json();
+
+  // Update the overview cards
+  document.getElementById("total-players").textContent = data.total_players;
+
+  document.getElementById("total-matches").textContent = data.total_matches;
+
+  document.getElementById("total-revenue").textContent =
+    "$" + data.total_revenue.toFixed(2);
+
+  document.getElementById("total-achievements").textContent =
+    data.total_achievements_earned;
+}
+
+// Load the leaderboard
+async function loadLeaderboard() {
+  // Get the top 5 players
+  const players = await fetchData("/api/leaderboard?limit=5");
+
+  // Get the table body
+  const table = document.getElementById("leaderboard-body");
+
+  // Clear the previous data
+  table.innerHTML = "";
+
+  // Add each player to the table
+  players.forEach((player) => {
+    // Set the rank color
+    let rankColor = "text-slate-400";
+
+    if (player.rank === 1) {
+      rankColor = "text-warning";
+    } else if (player.rank === 2) {
+      rankColor = "text-slate-300";
+    } else if (player.rank === 3) {
+      rankColor = "text-orange-400";
+    }
+
+    // Create a new row
+    const row = document.createElement("tr");
+    row.className = "hover:bg-base-200";
+
+    // Create the table cells
+    const values = [
+      "#" + player.rank,
+      player.username,
+      player.matches_played,
+      player.wins,
+      player.total_kills,
+      player.total_score.toLocaleString(),
+      player.win_rate.toFixed(1) + "%",
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    // Style the rank, username and score
+    row.cells[0].className = rankColor + " font-bold";
+    row.cells[1].className = "font-semibold";
+    row.cells[5].className = "text-success";
+
+    // Add the row to the table
+    table.appendChild(row);
+  });
+}
+
+// Load the popular skins chart
+async function loadPopularSkins() {
+  // Get the skin data
+  const skins = await fetchData("/api/skins");
+
+  // Get the top 5 most purchased skins
+  const topSkins = skins.slice(0, 5);
+
+  // Create the chart data
+  const labels = [];
+  const purchases = [];
+
+  // Get the name and purchase count of each skin
+  topSkins.forEach((skin) => {
+    labels.push(skin.skin_name);
+    purchases.push(skin.times_purchased);
+  });
+
+  // Update the chart data
+  popularSkinsChart.data.labels = labels;
+  popularSkinsChart.data.datasets[0].data = purchases;
+
+  // Refresh the chart
+  popularSkinsChart.update();
+}
+
+// Load the popular game modes chart
+async function loadPopularGameModes() {
+  // Get the game mode data
+  const modes = await fetchData("/api/modes");
+
+  // Create the chart data
+  const labels = [];
+  const matches = [];
+
+  // Get the name and match count of each mode
+  modes.forEach((mode) => {
+    labels.push(mode.mode_name);
+    matches.push(mode.match_count);
+  });
+
+  // Update the chart data
+  popularGameModesChart.data.labels = labels;
+  popularGameModesChart.data.datasets[0].data = matches;
+
+  // Refresh the chart
+  popularGameModesChart.update();
+}
+
+// Populate a table with data
+function populateTable(tableId, data, columns) {
+  // Get the table body
+  const table = document.getElementById(tableId);
+
+  // Clear the previous data
+  table.innerHTML = "";
+
+  // Loop through each record
+  data.forEach((item) => {
+    // Create a new row
+    const row = document.createElement("tr");
+    row.className = "hover:bg-base-200";
+
+    // Create a cell for each column
+    columns.forEach((column) => {
+      const cell = document.createElement("td");
+
+      cell.textContent = item[column] ?? "-";
+
+      row.appendChild(cell);
+    });
+
+    // Add the row to the table
+    table.appendChild(row);
+  });
+}
+
+// Load the players table
+async function loadPlayers() {
+  // Get all player records (up to 100)
+  const players = await fetchData("/api/players?limit=100");
+
+  // Format the win rate
+  players.forEach((player) => {
+    player.win_rate = player.win_rate.toFixed(1) + "%";
+  });
+
+  // Populate the table
+  populateTable("players-table-body", players, [
+    "player_id",
+    "username",
+    "matches_played",
+    "wins",
+    "total_kills",
+    "total_score",
+    "win_rate",
+    "achievements_earned",
+  ]);
+
+  // Update the player count
+  document.getElementById("players-count").textContent = players.length;
+}
+
+// Load the matches table
+async function loadMatches() {
+  const matches = await fetchData("/api/matches?limit=100");
+
+  populateTable("matches-table-body", matches, [
+    "game_id",
+    "mode_name",
+    "map_name",
+    "game_date",
+    "game_time",
+    "region",
+    "players_recorded",
+    "total_kills",
+    "total_score",
+  ]);
+
+  document.getElementById("matches-count").textContent = matches.length;
+}
+
+// Load the maps table
+async function loadMaps() {
+  const maps = await fetchData("/api/maps");
+
+  populateTable("maps-table-body", maps, [
+    "map_id",
+    "map_name",
+    "size",
+    "match_count",
+  ]);
+
+  document.getElementById("maps-count").textContent = maps.length;
+}
+
+// Load the game modes table
+async function loadGameModes() {
+  const modes = await fetchData("/api/modes");
+
+  populateTable("game-modes-table-body", modes, [
+    "mode_id",
+    "mode_name",
+    "description",
+    "team_size",
+    "max_players",
+    "difficulty",
+    "match_count",
+  ]);
+
+  document.getElementById("game-modes-count").textContent = modes.length;
+}
+
+// Load the skins table
+async function loadSkins() {
+  const skins = await fetchData("/api/skins");
+
+  // Format the revenue
+  skins.forEach((skin) => {
+    skin.total_revenue = "$" + skin.total_revenue.toFixed(2);
+  });
+
+  populateTable("skins-table-body", skins, [
+    "skin_id",
+    "skin_name",
+    "rarity",
+    "times_purchased",
+    "total_revenue",
+  ]);
+
+  document.getElementById("skins-count").textContent = skins.length;
+}
+
+// Load the purchases table
+async function loadPurchases() {
+  const purchases = await fetchData("/api/purchases?limit=100");
+
+  // Format the price
+  purchases.forEach((purchase) => {
+    purchase.price_paid = "$" + purchase.price_paid.toFixed(2);
+  });
+
+  populateTable("purchases-table-body", purchases, [
+    "purchase_id",
+    "username",
+    "skin_name",
+    "rarity",
+    "date_purchased",
+    "price_paid",
+  ]);
+
+  document.getElementById("purchases-count").textContent = purchases.length;
+}
+
+// Load the achievements table
+async function loadAchievements() {
+  const achievements = await fetchData("/api/achievements");
+
+  populateTable("achievements-table-body", achievements, [
+    "achievement_id",
+    "name",
+    "description",
+    "points_needed",
+    "players_earned",
+  ]);
+
+  document.getElementById("achievements-count").textContent =
+    achievements.length;
+}
+
+// Load all simulation dropdowns
+async function loadDropdowns() {
+  // Get the data from the backend
+  const players = await fetchData("/api/players?limit=100");
+  const modes = await fetchData("/api/modes");
+  const maps = await fetchData("/api/maps");
+  const skins = await fetchData("/api/skins");
+  const achievements = await fetchData("/api/achievements");
+
+  // Match simulation dropdowns
+  populateDropdown("match-mode", modes, "mode_id", "mode_name");
+
+  populateDropdown("match-map", maps, "map_id", "map_name");
+
+  // Purchase simulation dropdowns
+  populateDropdown("purchase-player", players, "player_id", "username");
+
+  populateDropdown("purchase-skin", skins, "skin_id", "skin_name");
+
+  // Achievement simulation dropdowns
+  populateDropdown("achievement-player", players, "player_id", "username");
+
+  populateDropdown("achievement-type", achievements, "achievement_id", "name");
+}
+
+// Load all dashboard data
+async function loadDashboard() {
+  // Load all components
+  const results = await Promise.allSettled([
+    loadOverview(),
+    loadLeaderboard(),
+    loadPopularSkins(),
+    loadPopularGameModes(),
+    loadPlayers(),
+    loadMatches(),
+    loadMaps(),
+    loadGameModes(),
+    loadSkins(),
+    loadPurchases(),
+    loadAchievements(),
+    loadDropdowns(),
+  ]);
+
+  // Check for errors
+  results.forEach((result) => {
+    if (result.status === "rejected") {
+      console.error(result.reason);
+    }
+  });
+}
+
+// Load the dashboard when the website starts
+loadDashboard();
