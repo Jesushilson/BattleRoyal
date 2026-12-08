@@ -915,7 +915,7 @@
     </dialog>
     <!-- Unlock Achievement Modal -->
     <dialog id="achievement-modal" class="modal">
-      <div class="modal-box">
+      <div class="modal-box w-11/12 max-w-4xl">
         <!-- Close Button -->
         <form method="dialog">
           <button
@@ -947,15 +947,23 @@
             </select>
           </fieldset>
 
-          <!-- Achievement -->
-          <fieldset class="fieldset">
-            <legend class="fieldset-legend">Achievement</legend>
-
-            <select id="achievement-type" class="select w-full">
-              <option value="random">Random Achievement</option>
-            </select>
-          </fieldset>
+          <div class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Achievement ID</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Points Needed</th>
+                  <th>Unlocked By</th>
+                </tr>
+              </thead>
+              <tbody id="achievement-picker-body"></tbody>
+            </table>
+          </div>
         </div>
+
+        <p id="achievement-status" class="text-sm mt-2 text-slate-300" hidden></p>
 
         <!-- Modal Buttons -->
         <div class="modal-action">

@@ -144,6 +144,17 @@ def _fetch_choice(cursor, table, columns, row_id):
     return cursor.fetchone()
 
 
+def insert_player_achievement(cursor, player_id, achievement_id):
+    """Insert one earned achievement. Callers decide whether it is allowed."""
+    cursor.execute(
+        """
+        INSERT INTO PlayerAchievements (player_id, achievement_id)
+        VALUES (%s, %s)
+        """,
+        (player_id, achievement_id),
+    )
+
+
 def record_match(mode_id, map_id, player_count, rng=None):
     """Insert one game, its stats, and any newly earned achievements."""
     rng = rng or random.Random()
@@ -251,13 +262,7 @@ def record_match(mode_id, map_id, player_count, rng=None):
                 points_needed = _as_int(achievement["points_needed"])
                 if key in already_earned or total_score < points_needed:
                     continue
-                cursor.execute(
-                    """
-                    INSERT INTO PlayerAchievements (player_id, achievement_id)
-                    VALUES (%s, %s)
-                    """,
-                    key,
-                )
+                insert_player_achievement(cursor, row["player_id"], achievement["achievement_id"])
                 already_earned.add(key)
                 earned.append({
                     "player_id": row["player_id"],
@@ -561,6 +566,151 @@ def create_purchase():
     if problem is not None:
         return _purchase_error(problem)
     return jsonify(_serialize_purchase(purchase)), 201
+
+
+def _achievement_input():
+    body = request.get_json(silent=True)
+    if body is None:
+        body = {}
+    if not isinstance(body, dict):
+        return None, None, (jsonify({"error": "Achievement details must be an object."}), 400)
+
+    player_id, error = _optional_purchase_id(body, "player_id")
+    if error is not None:
+        return None, None, error
+    achievement_id, error = _optional_purchase_id(body, "achievement_id")
+    if error is not None:
+        return None, None, error
+    if achievement_id is None:
+        return None, None, (jsonify({"error": "achievement_id must be a positive integer."}), 400)
+    return player_id, achievement_id, None
+
+
+def _serialize_grant(grant):
+    earned = grant["date_earned"]
+    if isinstance(earned, datetime):
+        earned = earned.isoformat(sep="T")
+    elif isinstance(earned, date):
+        earned = earned.isoformat()
+    return {
+        "player_id": grant["player_id"],
+        "username": grant["username"],
+        "achievement_id": grant["achievement_id"],
+        "name": grant["name"],
+        "points_needed": _as_int(grant["points_needed"]),
+        "date_earned": earned,
+    }
+
+
+def grant_achievement(player_id, achievement_id):
+    """Grant a catalog achievement. None for player_id chooses a random player."""
+    connection = get_connection()
+    cursor = None
+    try:
+        cursor = connection.cursor(dictionary=True)
+        if player_id is None:
+            cursor.execute(
+                "SELECT player_id, username FROM Players ORDER BY RAND() LIMIT 1"
+            )
+            player = cursor.fetchone()
+            if player is None:
+                return None, "no_players"
+        else:
+            cursor.execute(
+                "SELECT player_id, username FROM Players WHERE player_id = %s",
+                (player_id,),
+            )
+            player = cursor.fetchone()
+            if player is None:
+                return None, "player_not_found"
+
+        cursor.execute(
+            """
+            SELECT achievement_id, name, points_needed
+            FROM Achievements
+            WHERE achievement_id = %s
+            """,
+            (achievement_id,),
+        )
+        achievement = cursor.fetchone()
+        if achievement is None:
+            return None, "achievement_not_found"
+
+        cursor.execute(
+            """
+            SELECT player_id, achievement_id
+            FROM PlayerAchievements
+            WHERE player_id = %s AND achievement_id = %s
+            """,
+            (player["player_id"], achievement["achievement_id"]),
+        )
+        if cursor.fetchone() is not None:
+            return None, "already_earned"
+
+        try:
+            insert_player_achievement(
+                cursor, player["player_id"], achievement["achievement_id"]
+            )
+        except mysql.connector.IntegrityError as exc:
+            connection.rollback()
+            if exc.errno == 1062:
+                return None, "already_earned"
+            raise
+
+        cursor.execute(
+            """
+            SELECT date_earned
+            FROM PlayerAchievements
+            WHERE player_id = %s AND achievement_id = %s
+            """,
+            (player["player_id"], achievement["achievement_id"]),
+        )
+        earned = cursor.fetchone()
+        connection.commit()
+        return {
+            "player_id": player["player_id"],
+            "username": player["username"],
+            "achievement_id": achievement["achievement_id"],
+            "name": achievement["name"],
+            "points_needed": achievement["points_needed"],
+            "date_earned": earned["date_earned"] if earned else None,
+        }, None
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection.is_connected():
+            connection.close()
+
+
+def _achievement_error(problem):
+    if problem == "player_not_found":
+        return jsonify({"error": "Player not found."}), 404
+    if problem == "achievement_not_found":
+        return jsonify({"error": "Achievement not found."}), 404
+    if problem == "no_players":
+        return jsonify({"error": "No players are registered."}), 400
+    if problem == "already_earned":
+        return jsonify({"error": "That player already has this achievement."}), 409
+    return jsonify({"error": "Could not unlock the achievement."}), 500
+
+
+@simulation.route("/achievement", methods=["POST"])
+def create_achievement_grant():
+    player_id, achievement_id, error = _achievement_input()
+    if error is not None:
+        return error
+
+    try:
+        grant, problem = grant_achievement(player_id, achievement_id)
+    except Exception:
+        return jsonify({"error": "Could not unlock the achievement."}), 500
+
+    if problem is not None:
+        return _achievement_error(problem)
+    return jsonify(_serialize_grant(grant)), 201
 
 
 @simulation.route("/match", methods=["POST"])

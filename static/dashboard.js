@@ -543,7 +543,6 @@ async function loadDropdowns() {
   const modes = await fetchData("/api/modes");
   const maps = await fetchData("/api/maps");
   const skins = await fetchData("/api/skins");
-  const achievements = await fetchData("/api/achievements");
 
   // Match simulation dropdowns
   populateDropdown("match-mode", modes, "mode_id", "mode_name");
@@ -554,11 +553,6 @@ async function loadDropdowns() {
   populateDropdown("purchase-player", players, "player_id", "username");
 
   populateDropdown("purchase-skin", skins, "skin_id", "skin_name");
-
-  // Achievement simulation dropdowns
-  populateDropdown("achievement-player", players, "player_id", "username");
-
-  populateDropdown("achievement-type", achievements, "achievement_id", "name");
 }
 
 // Load all dashboard data
@@ -917,5 +911,147 @@ purchaseButton.addEventListener("click", async () => {
     purchaseStatus.textContent = "Could not record the purchase.";
     purchasing = false;
     purchaseButton.disabled = false;
+  }
+});
+
+const achievementButton = document.getElementById("confirm-achievement");
+const achievementStatus = document.getElementById("achievement-status");
+const achievementModal = document.getElementById("achievement-modal");
+const achievementPlayer = document.getElementById("achievement-player");
+const achievementPicker = document.getElementById("achievement-picker-body");
+const achievementColumns = [
+  "achievement_id",
+  "name",
+  "description",
+  "points_needed",
+  "players_earned",
+];
+let unlocking = false;
+let achievementOptionsRequest = 0;
+let selectedAchievementId = null;
+
+function renderAchievementPicker(achievements) {
+  achievementPicker.replaceChildren();
+  selectedAchievementId = null;
+
+  achievements.forEach((achievement) => {
+    const row = document.createElement("tr");
+    row.className = "cursor-pointer hover:bg-base-200";
+    row.dataset.achievementId = String(achievement.achievement_id);
+
+    achievementColumns.forEach((column) => {
+      const cell = document.createElement("td");
+      cell.textContent = achievement[column] ?? "-";
+      row.append(cell);
+    });
+
+    row.addEventListener("click", () => {
+      selectedAchievementId = achievement.achievement_id;
+      achievementPicker.querySelectorAll("tr").forEach((other) => {
+        other.classList.remove("bg-primary/15");
+        other.removeAttribute("aria-selected");
+      });
+      row.classList.add("bg-primary/15");
+      row.setAttribute("aria-selected", "true");
+    });
+
+    achievementPicker.append(row);
+  });
+}
+
+async function loadAchievementOptions() {
+  const requestId = ++achievementOptionsRequest;
+  try {
+    const [playersResponse, achievementsResponse] = await Promise.all([
+      fetch("/api/players?limit=100"),
+      fetch("/api/achievements"),
+    ]);
+    const players = await playersResponse.json();
+    const achievements = await achievementsResponse.json();
+    if (requestId !== achievementOptionsRequest) {
+      return;
+    }
+    if (!playersResponse.ok || !achievementsResponse.ok) {
+      achievementStatus.hidden = false;
+      achievementStatus.textContent = "Could not load players and achievements.";
+      return;
+    }
+    fillSelect(
+      achievementPlayer,
+      players,
+      "player_id",
+      "username",
+      "Random Player",
+    );
+    renderAchievementPicker(achievements);
+  } catch (error) {
+    if (requestId !== achievementOptionsRequest) {
+      return;
+    }
+    achievementStatus.hidden = false;
+    achievementStatus.textContent = "Could not load players and achievements.";
+  }
+}
+
+achievementModal.addEventListener("toggle", (event) => {
+  if (event.newState === "open") {
+    loadAchievementOptions();
+  }
+});
+
+achievementModal.addEventListener("close", () => {
+  achievementOptionsRequest += 1;
+  achievementPlayer.value = "random";
+  selectedAchievementId = null;
+  achievementStatus.textContent = "";
+  achievementStatus.hidden = true;
+  unlocking = false;
+  achievementButton.disabled = false;
+});
+
+achievementButton.addEventListener("click", async () => {
+  if (unlocking) {
+    return;
+  }
+
+  achievementStatus.hidden = false;
+  if (selectedAchievementId == null) {
+    achievementStatus.textContent = "Select an achievement.";
+    return;
+  }
+
+  unlocking = true;
+  achievementButton.disabled = true;
+  achievementStatus.textContent = "Unlocking achievement...";
+
+  try {
+    const response = await fetch("/api/simulate/achievement", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        player_id: achievementPlayer.value,
+        achievement_id: selectedAchievementId,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      achievementStatus.textContent =
+        data.error || "Could not unlock the achievement.";
+      unlocking = false;
+      achievementButton.disabled = false;
+      return;
+    }
+
+    achievementStatus.textContent = `${data.username} unlocked ${data.name}.`;
+    await Promise.allSettled([
+      loadOverview(),
+      loadAchievements(),
+      loadPlayers(),
+    ]);
+    window.setTimeout(() => achievementModal.close(), 1200);
+  } catch (error) {
+    achievementStatus.textContent = "Could not unlock the achievement.";
+    unlocking = false;
+    achievementButton.disabled = false;
   }
 });

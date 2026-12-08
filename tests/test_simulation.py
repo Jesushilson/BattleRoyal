@@ -1,9 +1,11 @@
-"""Purchase and match simulation checks that never write to the seeded database."""
+"""Purchase, achievement, and match simulation checks that never write to the seeded database."""
 import random
 import unittest
 from datetime import datetime
 from decimal import Decimal
 from unittest.mock import patch
+
+import mysql.connector
 
 from app import app
 from backend.simulation import REGIONS, build_standings, match_score, validate_player_count
@@ -308,6 +310,155 @@ class PurchaseSimulationTests(unittest.TestCase):
         self.assertEqual(response.get_json()["error"], "Player not found.")
         self.assertFalse(connection.committed)
         self.assertEqual(len(cursor.statements), 1)
+
+
+
+class AchievementCursor:
+    def __init__(self, rows, raise_on_insert=False):
+        self.rows = list(rows)
+        self.statements = []
+        self.closed = False
+        self.raise_on_insert = raise_on_insert
+
+    def execute(self, sql, params=None):
+        statement = " ".join(sql.split())
+        self.statements.append((statement, params))
+        if self.raise_on_insert and statement.startswith("INSERT INTO PlayerAchievements"):
+            error = mysql.connector.IntegrityError("Duplicate entry")
+            error.errno = 1062
+            raise error
+
+    def fetchone(self):
+        if not self.rows:
+            return None
+        return self.rows.pop(0)
+
+    def close(self):
+        self.closed = True
+
+
+
+class AchievementGrantTests(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+
+    def post(self, body, rows, raise_on_insert=False):
+        cursor = AchievementCursor(rows, raise_on_insert=raise_on_insert)
+        connection = FakeConnection(cursor)
+        with patch("backend.simulation.get_connection", return_value=connection):
+            response = self.client.post("/api/simulate/achievement", json=body)
+        return response, cursor, connection
+
+    def test_grant_inserts_the_selected_achievement(self):
+        response, cursor, connection = self.post(
+            {"player_id": 1, "achievement_id": 6},
+            [
+                {"player_id": 1, "username": "NovaStrike"},
+                {"achievement_id": 6, "name": "Legend", "points_needed": 10000},
+                None,
+                {"date_earned": datetime(2026, 12, 8, 2, 54)},
+            ],
+        )
+
+        self.assertEqual(response.status_code, 201, response.get_data(as_text=True))
+        self.assertEqual(response.get_json(), {
+            "player_id": 1,
+            "username": "NovaStrike",
+            "achievement_id": 6,
+            "name": "Legend",
+            "points_needed": 10000,
+            "date_earned": "2026-12-08T02:54:00",
+        })
+        self.assertTrue(connection.committed)
+        self.assertFalse(connection.rolled_back)
+        self.assertTrue(cursor.closed)
+        insert_sql, insert_params = cursor.statements[3]
+        self.assertIn("INSERT INTO PlayerAchievements", insert_sql)
+        self.assertEqual(insert_params, (1, 6))
+
+    def test_random_player(self):
+        response, cursor, connection = self.post(
+            {"player_id": "random", "achievement_id": "6"},
+            [
+                {"player_id": 4, "username": "Ghost"},
+                {"achievement_id": 6, "name": "Legend", "points_needed": 10000},
+                None,
+                {"date_earned": datetime(2026, 12, 8, 3, 0)},
+            ],
+        )
+
+        self.assertEqual(response.status_code, 201, response.get_data(as_text=True))
+        body = response.get_json()
+        self.assertEqual(body["username"], "Ghost")
+        self.assertEqual(body["player_id"], 4)
+        self.assertIn("ORDER BY RAND()", cursor.statements[0][0])
+        self.assertEqual(cursor.statements[3][1], (4, 6))
+        self.assertTrue(connection.committed)
+
+    def test_duplicate_is_rejected(self):
+        response, cursor, connection = self.post(
+            {"player_id": 1, "achievement_id": 1},
+            [
+                {"player_id": 1, "username": "NovaStrike"},
+                {"achievement_id": 1, "name": "Getting Started", "points_needed": 100},
+                {"player_id": 1, "achievement_id": 1},
+            ],
+        )
+
+        self.assertEqual(response.status_code, 409, response.get_data(as_text=True))
+        self.assertEqual(
+            response.get_json()["error"],
+            "That player already has this achievement.",
+        )
+        self.assertFalse(connection.committed)
+        self.assertFalse(any(sql.startswith("INSERT") for sql, _params in cursor.statements))
+
+    def test_duplicate_key_is_rejected(self):
+        response, cursor, connection = self.post(
+            {"player_id": 1, "achievement_id": 1},
+            [
+                {"player_id": 1, "username": "NovaStrike"},
+                {"achievement_id": 1, "name": "Getting Started", "points_needed": 100},
+                None,
+            ],
+            raise_on_insert=True,
+        )
+
+        self.assertEqual(response.status_code, 409, response.get_data(as_text=True))
+        self.assertEqual(
+            response.get_json()["error"],
+            "That player already has this achievement.",
+        )
+        self.assertFalse(connection.committed)
+        self.assertTrue(connection.rolled_back)
+
+    def test_missing_achievement(self):
+        response, cursor, connection = self.post(
+            {"player_id": 1, "achievement_id": 99},
+            [
+                {"player_id": 1, "username": "NovaStrike"},
+                None,
+            ],
+        )
+
+        self.assertEqual(response.status_code, 404, response.get_data(as_text=True))
+        self.assertEqual(response.get_json()["error"], "Achievement not found.")
+        self.assertFalse(connection.committed)
+        self.assertFalse(any(sql.startswith("INSERT") for sql, _params in cursor.statements))
+
+    def test_bad_id_does_not_touch_the_database(self):
+        with patch("backend.simulation.get_connection") as get_connection:
+            response = self.client.post(
+                "/api/simulate/achievement",
+                json={"player_id": 1, "achievement_id": "abc"},
+            )
+
+        self.assertEqual(response.status_code, 400, response.get_data(as_text=True))
+        self.assertEqual(
+            response.get_json()["error"],
+            "achievement_id must be a positive integer.",
+        )
+        get_connection.assert_not_called()
 
 
 
