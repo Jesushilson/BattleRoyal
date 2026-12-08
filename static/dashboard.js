@@ -413,6 +413,11 @@ async function loadPlayers() {
     player.win_rate = player.win_rate.toFixed(1) + "%";
   });
 
+  // Format the price
+  players.forEach((player) => {
+    player.total_spent = "$" + player.total_spent.toFixed(2);
+  });
+
   // Populate the table
   populateTable("players-table-body", players, [
     "player_id",
@@ -422,6 +427,8 @@ async function loadPlayers() {
     "total_kills",
     "total_score",
     "win_rate",
+    "purchase_count",
+    "total_spent",
     "achievements_earned",
   ]);
 
@@ -619,7 +626,7 @@ function fillSelect(select, rows, valueKey, labelKey, randomLabel) {
   });
 
   const stillThere = Array.from(select.options).some(
-    (option) => option.value === current
+    (option) => option.value === current,
   );
   select.value = stillThere ? current : "random";
 }
@@ -701,8 +708,7 @@ function showMatchResults(match) {
 
   match.achievements_earned.forEach((row) => {
     const item = document.createElement("li");
-    item.textContent =
-      `${row.username} unlocked ${row.name} (${row.points_needed} points, career score ${row.total_score}).`;
+    item.textContent = `${row.username} unlocked ${row.name} (${row.points_needed} points, career score ${row.total_score}).`;
     achievements.append(item);
   });
 }
@@ -810,8 +816,7 @@ registerButton.addEventListener("click", async () => {
     });
     const data = await response.json();
     if (!response.ok) {
-      playerStatus.textContent =
-        data.error || "Could not register the player.";
+      playerStatus.textContent = data.error || "Could not register the player.";
       registering = false;
       registerButton.disabled = false;
       return;
@@ -851,7 +856,13 @@ async function loadPurchaseOptions() {
       purchaseStatus.textContent = "Could not load players and skins.";
       return;
     }
-    fillSelect(purchasePlayer, players, "player_id", "username", "Random Player");
+    fillSelect(
+      purchasePlayer,
+      players,
+      "player_id",
+      "username",
+      "Random Player",
+    );
     fillSelect(purchaseSkin, skins, "skin_id", "skin_name", "Random Skin");
   } catch (error) {
     if (requestId !== purchaseOptionsRequest) {
