@@ -589,3 +589,183 @@ async function loadDashboard() {
 
 // Load the dashboard when the website starts
 loadDashboard();
+
+function formatRevenue(amount) {
+  return "$" + Number(amount).toFixed(2);
+}
+
+const registerButton = document.getElementById("confirm-player");
+const playerStatus = document.getElementById("player-status");
+const playerModal = document.getElementById("player-modal");
+let registering = false;
+
+playerModal.addEventListener("close", () => {
+  document.getElementById("player-username").value = "";
+  document.getElementById("player-date-of-birth").value = "";
+  playerStatus.textContent = "";
+  playerStatus.hidden = true;
+  registering = false;
+  registerButton.disabled = false;
+});
+
+registerButton.addEventListener("click", async () => {
+  if (registering) {
+    return;
+  }
+
+  const username = document.getElementById("player-username").value.trim();
+  const dateOfBirth = document.getElementById("player-date-of-birth").value;
+  playerStatus.hidden = false;
+
+  if (!username || !dateOfBirth) {
+    playerStatus.textContent = "Username and date of birth are required.";
+    return;
+  }
+
+  registering = true;
+  registerButton.disabled = true;
+  playerStatus.textContent = "Registering...";
+
+  try {
+    const response = await fetch("/api/simulate/player", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username,
+        date_of_birth: dateOfBirth,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      playerStatus.textContent =
+        data.error || "Could not register the player.";
+      registering = false;
+      registerButton.disabled = false;
+      return;
+    }
+
+    playerStatus.textContent = `Registered ${data.username} as player ${data.player_id}.`;
+    await Promise.allSettled([loadOverview(), loadPlayers(), loadDropdowns()]);
+    window.setTimeout(() => playerModal.close(), 1200);
+  } catch (error) {
+    playerStatus.textContent = "Could not register the player.";
+    registering = false;
+    registerButton.disabled = false;
+  }
+});
+
+const purchaseButton = document.getElementById("confirm-purchase");
+const purchaseStatus = document.getElementById("purchase-status");
+const purchaseModal = document.getElementById("purchase-modal");
+const purchasePlayer = document.getElementById("purchase-player");
+const purchaseSkin = document.getElementById("purchase-skin");
+let purchasing = false;
+let purchaseOptionsRequest = 0;
+
+function fillSelect(select, rows, valueKey, labelKey, randomLabel) {
+  const current = select.value;
+  select.replaceChildren();
+
+  const randomOption = document.createElement("option");
+  randomOption.value = "random";
+  randomOption.textContent = randomLabel;
+  select.append(randomOption);
+
+  rows.forEach((row) => {
+    const option = document.createElement("option");
+    option.value = String(row[valueKey]);
+    option.textContent = row[labelKey];
+    select.append(option);
+  });
+
+  const stillThere = Array.from(select.options).some(
+    (option) => option.value === current
+  );
+  select.value = stillThere ? current : "random";
+}
+
+async function loadPurchaseOptions() {
+  const requestId = ++purchaseOptionsRequest;
+  try {
+    const [playersResponse, skinsResponse] = await Promise.all([
+      fetch("/api/players?limit=100"),
+      fetch("/api/skins"),
+    ]);
+    const players = await playersResponse.json();
+    const skins = await skinsResponse.json();
+    if (requestId !== purchaseOptionsRequest) {
+      return;
+    }
+    if (!playersResponse.ok || !skinsResponse.ok) {
+      purchaseStatus.hidden = false;
+      purchaseStatus.textContent = "Could not load players and skins.";
+      return;
+    }
+    fillSelect(purchasePlayer, players, "player_id", "username", "Random Player");
+    fillSelect(purchaseSkin, skins, "skin_id", "skin_name", "Random Skin");
+  } catch (error) {
+    if (requestId !== purchaseOptionsRequest) {
+      return;
+    }
+    purchaseStatus.hidden = false;
+    purchaseStatus.textContent = "Could not load players and skins.";
+  }
+}
+
+purchaseModal.addEventListener("toggle", (event) => {
+  if (event.newState === "open") {
+    loadPurchaseOptions();
+  }
+});
+
+purchaseModal.addEventListener("close", () => {
+  purchaseOptionsRequest += 1;
+  purchasePlayer.value = "random";
+  purchaseSkin.value = "random";
+  purchaseStatus.textContent = "";
+  purchaseStatus.hidden = true;
+  purchasing = false;
+  purchaseButton.disabled = false;
+});
+
+purchaseButton.addEventListener("click", async () => {
+  if (purchasing) {
+    return;
+  }
+
+  purchasing = true;
+  purchaseButton.disabled = true;
+  purchaseStatus.hidden = false;
+  purchaseStatus.textContent = "Recording purchase...";
+
+  try {
+    const response = await fetch("/api/simulate/purchase", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        player_id: purchasePlayer.value,
+        skin_id: purchaseSkin.value,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      purchaseStatus.textContent =
+        data.error || "Could not record the purchase.";
+      purchasing = false;
+      purchaseButton.disabled = false;
+      return;
+    }
+
+    purchaseStatus.textContent = `${data.username} bought ${data.skin_name} for ${formatRevenue(data.price_paid)}.`;
+    await Promise.allSettled([
+      loadOverview(),
+      loadPurchases(),
+      loadPopularSkins(),
+    ]);
+    window.setTimeout(() => purchaseModal.close(), 1200);
+  } catch (error) {
+    purchaseStatus.textContent = "Could not record the purchase.";
+    purchasing = false;
+    purchaseButton.disabled = false;
+  }
+});
